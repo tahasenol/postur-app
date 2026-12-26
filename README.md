@@ -11,9 +11,13 @@ Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
 
 ## Dosyalar
 
-`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `cam.js` alt menü, `cek.js` aşağı çekme, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
+`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `makale.js` makale listesi ve PubMed aramaları, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `cam.js` alt menü, `cek.js` aşağı çekme ve sol üstteki çekme ipi, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
+
+Simge `NODE_PATH=$(npm root -g) node uret/simge.mjs` ile yeniden üretilir (Playwright gerekir). Aynı omur çizimi çekme ipinde de kullanılır.
+
+Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kaydından alınır, özet cümlesi makalenin özetindeki sayıları aşmaz.
 
 ## Hatırlatma sunucusu
 

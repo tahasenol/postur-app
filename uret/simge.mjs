@@ -1,0 +1,14 @@
+// Uygulama simgesi: tek omur, üstten görünüş. Sağ yarı yazılır, sol yarı aynalanır. Kullanım: node uret/simge.mjs
+import { createRequire } from 'node:module'; import { readFileSync, writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url), KOK = new URL('..', import.meta.url).pathname;
+// [başlangıç, ...her parça için iki denetim noktası ve uç]
+const DIS = [[60, 9], [[82, 9], [96, 19], [96, 35]], [[96, 47], [89, 53], [82, 57]], [[80, 63], [84, 66], [90, 65]], [[97, 64], [103, 58], [110, 60]], [[118, 63], [118, 74], [110, 77]], [[101, 80], [92, 78], [85, 81]], [[75, 85], [70, 91], [69, 99]], [[68, 107], [67, 114], [60, 114]]];
+const IC = [[60, 57], [[67, 57], [74, 55], [75, 60]], [[76, 67], [68, 77], [60, 77]]];
+const n = p => p.map(v => +v.toFixed(1)).join(' '), ay = p => [120 - p[0], p[1]];
+const yol = ([b, ...l]) => { let s = 'M' + n(b); for (const [a, c, e] of l) s += `C${n(a)} ${n(c)} ${n(e)}`; const u = [b, ...l.map(x => x[2])]; for (let i = l.length - 1; i >= 0; i--) s += `C${n(ay(l[i][1]))} ${n(ay(l[i][0]))} ${n(ay(u[i]))}`; return s + 'Z'; };
+const D = yol(DIS) + yol(IC), GOV = 'M60 18C76 18 86 24 86 34C86 43 77 48 60 48C43 48 34 43 34 34C34 24 44 18 60 18Z';
+const svg = (b, olcek) => { const k = b / 120 * olcek, o = (b - 120 * k) / 2; return `<svg xmlns="http://www.w3.org/2000/svg" width="${b}" height="${b}" viewBox="0 0 ${b} ${b}"><defs><radialGradient id="z" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#174a5e"/><stop offset=".55" stop-color="#0a2532"/><stop offset="1" stop-color="#040d13"/></radialGradient><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d3eff9"/><stop offset="1" stop-color="#7cc3dd"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6ea" stop-opacity=".75"/><stop offset="1" stop-color="#9fd6ea" stop-opacity=".12"/></linearGradient><filter id="i" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter></defs><rect width="${b}" height="${b}" fill="url(#z)"/><g transform="translate(${o} ${o - b * .005}) scale(${k})"><path d="${D}" fill="#6fc4e2" fill-rule="evenodd" opacity=".45" filter="url(#i)"/><path d="${D}" fill="url(#m)" fill-rule="evenodd"/><path d="${GOV}" fill="url(#g)"/></g></svg>`; };
+let h = readFileSync(KOK + 'index.html', 'utf8'); h = h.replace(/(id="omurS" fill-rule="evenodd" d=")[^"]*/, '$1' + D); writeFileSync(KOK + 'index.html', h);
+const { chromium } = require('playwright'), t = await chromium.launch(), s = await t.newPage();
+for (const [ad, b, o] of [['180', 180, .78], ['192', 192, .78], ['512', 512, .78], ['maske-512', 512, .6]]) { await s.setViewportSize({ width: b, height: b }); await s.setContent(`<style>*{margin:0}svg{display:block}</style>${svg(b, o)}`); await s.screenshot({ path: `${KOK}simge/${ad}.png` }); }
+await t.close();
