@@ -1,0 +1,2 @@
+Beden modeli MakeHuman projesinin CC0 1.0 (kamu malı) varlıklarından uyarlandı.
+Kaynak dosyalar: github.com/kblood/CharacterCreator (output klasörü, CC0 1.0).

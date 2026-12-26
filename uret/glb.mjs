@@ -1,0 +1,14 @@
+// GLB okur: ağ, biçim hedefleri, eklemler. Kaynak ağ MakeHuman, CC0.
+import fs from 'node:fs';
+const BOY = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, TIP = { 5120: [Int8Array, 127], 5121: [Uint8Array, 255], 5122: [Int16Array, 32767], 5123: [Uint16Array, 65535], 5125: [Uint32Array, 1], 5126: [Float32Array, 1] };
+export function glb(yol) {
+  const b = fs.readFileSync(yol), n = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + n)), b0 = 28 + n;
+  const ham = (v, of, T, c, adim, boy) => { const o = new Float64Array(c * boy), dv = new DataView(b.buffer, b.byteOffset), B = T.BYTES_PER_ELEMENT, al = { Int8Array: 'getInt8', Uint8Array: 'getUint8', Int16Array: 'getInt16', Uint16Array: 'getUint16', Uint32Array: 'getUint32', Float32Array: 'getFloat32' }[T.name], s = adim || B * boy, bas = b0 + (j.bufferViews[v].byteOffset || 0) + of; for (let i = 0; i < c; i++) for (let k = 0; k < boy; k++) o[i * boy + k] = dv[al](bas + i * s + k * B, true); return o; };
+  const oku = i => { const a = j.accessors[i], boy = BOY[a.type], [T, N] = TIP[a.componentType]; let o = a.bufferView == null ? new Float64Array(a.count * boy) : ham(a.bufferView, a.byteOffset || 0, T, a.count, j.bufferViews[a.bufferView].byteStride, boy); if (a.normalized) o = o.map(v => v / N);
+    if (a.sparse) { const s = a.sparse, ix = ham(s.indices.bufferView, s.indices.byteOffset || 0, TIP[s.indices.componentType][0], s.count, 0, 1), d = ham(s.values.bufferView, s.values.byteOffset || 0, T, s.count, 0, boy); ix.forEach((q, k) => { for (let e = 0; e < boy; e++) o[q * boy + e] = a.normalized ? d[k * boy + e] / N : d[k * boy + e]; }); } return o; };
+  const ata = {}; j.nodes.forEach((x, i) => (x.children || []).forEach(c => ata[c] = i));
+  const parca = (mi, w = {}, pi = 0) => { const m = j.meshes[mi], p = m.primitives[pi], A = p.attributes, P = oku(A.POSITION), N = oku(A.NORMAL), ad = m.extras.targetNames; const nd = j.nodes.find(x => x.mesh === mi), S = nd.scale || [1, 1, 1], T = nd.translation || [0, 0, 0]; for (const [k, v] of Object.entries(w)) { const i = ad.indexOf(k); if (i < 0) throw Error(k); const d = oku(p.targets[i].POSITION), e = p.targets[i].NORMAL != null ? oku(p.targets[i].NORMAL) : null; for (let q = 0; q < P.length; q++) { P[q] += v * d[q]; if (e) N[q] += v * e[q]; } }
+    for (let q = 0; q < P.length; q++) P[q] = P[q] * S[q % 3] + T[q % 3]; const V = [], NN = []; for (let i = 0; i < P.length; i += 3) { V.push([P[i], P[i + 1], P[i + 2]]); const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; NN.push([N[i] / l, N[i + 1] / l, N[i + 2] / l]); }
+    const adl = j.skins[0].joints.map(q => j.nodes[q].name), J = oku(A.JOINTS_0), W = oku(A.WEIGHTS_0); return { ad: m.name, V, N: NN, uv: oku(A.TEXCOORD_0), I: Uint32Array.from(oku(p.indices)), agir: V.map((_, i) => [0, 1, 2, 3].map(k => [adl[J[i * 4 + k]], W[i * 4 + k]]).filter(q => q[1] > 0)) }; };
+  return { j, parca, oku };
+}
