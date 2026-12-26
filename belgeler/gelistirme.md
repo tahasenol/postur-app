@@ -17,7 +17,8 @@ Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-
 - `telefon.js`: kurulum ve bildirim
 - `kurulum.js`: telefona ve tarayıcıya göre resimli kurulum adımları (telefonun tarayıcısından ilk gelen kişi turdan önce bunu görür)
 - `sw.js`: çevrimdışı dosyalar
-- `ses.js`: sesler (dosya kullanmaz, hesaplanır)
+- `ses.js`: dokunma sesleri (dosya kullanmaz, hesaplanır) ve sesli yönlendirme
+- `soz/`: sesli yönlendirme kayıtları; `ad-` hareketin adı, `yer-` başlangıç duruşu
 - `tur.js`: ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir)
 - `cam.js`: alt menü
 - `cek.js`: aşağı çekme ve sol üstteki çekme ipi
@@ -27,6 +28,8 @@ Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
 
 Model `node uret/yont.mjs`, `node uret/insan.mjs` ve son olarak `node uret/sadelestir.mjs <meshoptimizer yolu>` ile üretilir. Son adım kemikleri sadeleştirir, omuz ağırlığını ve yansıma haritasını (`uret/ortam.bin`, `uret/ortam.cjs` üretir) dosyaya koyar; telefon bunları hesaplamaz.
+
+Sesli yönlendirme kayıtları Chatterbox Multilingual V3 (MIT lisanslı, ücretsiz, ekran kartı gerekmez) ile modelin hazır sesinden üretildi. `program.js` içindeki bir hareketin adı ya da `YER` metni değişince veya yeni hareket eklenince kaydı da yenilenir. Kısa sözler sık bozuk çıkar: her söz farklı tohumlarla birkaç kez üretilir (`cfg_weight` 0,3–0,7, `exaggeration` 0,4–0,5, `temperature` 0,6–0,8), konuşma tanımayla (Whisper large-v3-turbo) denetlenip metne en yakın olanı seçilir. Sonra baştaki ve sondaki sessizlik kırpılır, ses düzeyi eşitlenir, tek kanal 56 kbit/s mp3 yapılır. Eksik kaydı sınama yakalar.
 
 Simge `NODE_PATH=$(npm root -g) node uret/simge.mjs` ile yeniden üretilir (Playwright gerekir). Aynı omur çizimi çekme ipinde de kullanılır.
 

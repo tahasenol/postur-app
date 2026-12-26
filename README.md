@@ -47,7 +47,7 @@ Dosyaların görevleri, tanıtım görselleri ve hatırlatma sunucusu [geliştir
 
 ## Kaynaklar ve lisans
 
-three.js (MIT), Inter Tight ve IBM Plex Mono (OFL). Beden modeli MakeHuman (CC0) üzerinden üretildi, ayrıntı `doku/KAYNAK.txt` içinde. Egzersiz süreleri ve dozlarının dayandığı çalışmalar uygulamada Program, Yol haritası, Kaynakları gör bölümündedir. Postür'ün kendisi açık kaynak değildir, tüm hakları saklıdır ([LICENSE](LICENSE)).
+three.js (MIT), Inter Tight ve IBM Plex Mono (OFL). Sesli yönlendirme yapay zekâ sesidir, Chatterbox (MIT) ile üretildi. Beden modeli MakeHuman (CC0) üzerinden üretildi, ayrıntı `doku/KAYNAK.txt` içinde. Egzersiz süreleri ve dozlarının dayandığı çalışmalar uygulamada Program, Yol haritası, Kaynakları gör bölümündedir. Postür'ün kendisi açık kaynak değildir, tüm hakları saklıdır ([LICENSE](LICENSE)).
 
 ---
 
