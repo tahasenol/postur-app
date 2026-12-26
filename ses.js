@@ -1,4 +1,4 @@
-// Dokunma ve taş sesleri: dosya yok, hepsi burada hesaplanır. Yalnız ilk dokunuştan sonra çalar.
+// Dokunma ve taş sesleri: dosya yok, hepsi burada hesaplanır. Sesli yönlendirme dosyanın sonundadır. Yalnız ilk dokunuştan sonra çalar.
 const T2 = Math.PI * 2;
 // Her ses: [süre, düzey, (t, gürültü) => örnek]. g(kesim) aynı gürültünün süzülmüş hâlidir
 const vur = (t, f, d, k = 0, h = 60) => Math.sin(T2 * (f * t + k * (1 - Math.exp(-t * h)))) * Math.exp(-t * d);
@@ -25,7 +25,7 @@ export function uret(ad, sr) {
 /* Tek ses çıkışı vardır. Uykudaki çıkışa ses yazılmaz: çıkış sonradan açılınca birikenlerin hepsi aynı anda çalardı.
    Yalnız son dokunuşun sesi bekletilir, çıkış BEKLE ms içinde açılmazsa o da atılır. */
 const HIZ = 48000, BEKLE = 180, COK = 5, ARA = { tik: 45 }, ARA0 = 70;
-let x = null, acik = true, cikis = null, bekleyen = null, son = null; const depo = {}, calan = new Set(), sonAn = {};
+let x = null, acik = true, sozAcik = false, cikis = null, bekleyen = null, son = null; const depo = {}, calan = new Set(), sonAn = {};
 export const sesAcik = a => { acik = a; if (!a) { bekleyen = null; for (const v of [...calan]) kes(v); } };
 const tampon = ad => { if (!depo[ad]) { const d = uret(ad, HIZ); depo[ad] = new AudioBuffer({ length: d.length, sampleRate: HIZ, numberOfChannels: 1 }); depo[ad].copyToChannel(d, 0); } return depo[ad]; };
 const kes = v => { calan.delete(v); try { const t = x.currentTime; v.g.gain.setTargetAtTime(0, t, .006); v.k.stop(t + .04); } catch {} };
@@ -34,7 +34,7 @@ const birik = () => { son = null; if (x?.state !== 'running' || !bekleyen) retur
 // Bazı iPhone sürümlerinde çıkış "çalışıyor" der ama saati durur. Öyleyse yenisi açılır
 const takili = () => { const p = performance.now(), c = x.currentTime; if (x.state !== 'running') { son = null; return false; } if (son && p - son.p > 500 && c === son.c) return true; if (!son || c !== son.c) son = { p, c }; return false; };
 function uyan() {
-  if (!acik) return; try {
+  if (!acik && !sozAcik) return; try {
     if (x && (x.state === 'closed' || takili())) { x.onstatechange = null; x.close().catch(() => {}); x = son = null; calan.clear(); }
     if (!x) { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; x = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); x.onstatechange = birik; cikis = x.createGain(); cikis.gain.value = .8; const s = x.createDynamicsCompressor(); s.threshold.value = -8; s.knee.value = 6; s.ratio.value = 12; s.attack.value = .002; s.release.value = .12; cikis.connect(s).connect(x.destination); }
     if (x.state !== 'running') x.resume().then(birik, () => {});
@@ -42,7 +42,7 @@ function uyan() {
 }
 // Çıkış ilk dokunuşta, hangi düğme olursa olsun açılır; sesler de boş anda önceden hesaplanır, ilk dokunuş takılmaz
 for (const n of ['touchend', 'pointerup', 'keydown']) addEventListener(n, uyan, { capture: true, passive: true });
-document.addEventListener('visibilitychange', () => { son = null; bekleyen = null; if (!document.hidden && acik && x && x.state !== 'running') x.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { son = null; bekleyen = null; if (!document.hidden && (acik || sozAcik) && x && x.state !== 'running') x.resume().catch(() => {}); });
 export function hazirla() { const l = Object.keys(TARIF), bos = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 3000 }) : f => setTimeout(f, 120), bir = () => { const ad = l.shift(); if (!ad) return; try { tampon(ad); } catch { return; } bos(bir); }; bos(bir); }
 /* g: şiddet, h: perde. dokunus: parmağın kendi sesi, uyuyan ses çıkışını da açar */
 export function ses(ad, o = {}) {
@@ -56,10 +56,17 @@ export function bip(f, d = .12) {
   if (!acik || !x) return; if (x.state !== 'running') { x.resume().catch(() => {}); return; } try { const o = x.createOscillator(), g = x.createGain(), t = x.currentTime; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + d); cal(o, g); o.start(t); o.stop(t + d + .01); } catch {}
 }
 
-/* Sesli yönlendirme. Düdükle üst üste binmesin diye söz gec ms sonra başlar; arka arkaya gelirse yalnız sonuncusu okunur */
-let sozZ = 0, soz = null, sozAcik = false; const SS = window.speechSynthesis;
-const oku = m => { try { soz = new SpeechSynthesisUtterance(m); soz.lang = 'tr-TR'; SS.speak(soz); } catch {} };
-export const sus = () => { clearTimeout(sozZ); try { if (SS?.speaking || SS?.pending) SS.cancel(); } catch {} };
-// iPhone ilk sözün dokunuş anında istenmesini şart koşar: sessiz bir boşluk okutulur
-export const sozHazir = () => { if (sozAcik || !SS) return; sozAcik = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SS.speak(u); } catch {} };
-export const soyle = (m, gec = 120) => { if (!SS) return; sus(); sozZ = setTimeout(oku, gec, m); };
+/* Sesli yönlendirme: soz/ klasöründeki hazır kayıtlar. Düdükle üst üste binmesin diye söz gec ms sonra başlar; arka arkaya gelirse yalnız sonuncusu okunur.
+   Dokunma sesleri kapalıyken de çalışır. Kayıt yüklenemezse susar, aynı bilgi ekranda yazılıdır. */
+const kayit = {}, SOZARA = .16; let sozNo = 0, sozCalan = [];
+const kaydiAl = ad => kayit[ad] ||= fetch(`soz/${ad}.mp3`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((t, h) => x.decodeAudioData(b, t, h))).catch(e => { delete kayit[ad]; throw e; });
+export const sus = () => { sozNo++; for (const v of sozCalan) try { const t = x.currentTime; v.g.gain.setTargetAtTime(0, t, .012); v.k.stop(t + .08); } catch {} sozCalan = []; };
+// Seansı başlatan dokunuşta çağrılır: çıkışı açar, seansta geçecek kayıtları önden yükler
+export const sozHazir = l => { sozAcik = true; uyan(); if (x) for (const ad of l) kaydiAl(ad).catch(() => {}); };
+export const sozKapat = () => { sozAcik = false; sus(); };
+export async function soyle(l, gec = 120) {
+  sus(); const no = sozNo; if (!sozAcik || !x) return;
+  try { const [b] = await Promise.all([Promise.all(l.map(kaydiAl)), new Promise(t => setTimeout(t, gec))]); if (no !== sozNo || !sozAcik) return; if (x.state !== 'running') await x.resume(); if (no !== sozNo) return;
+    let t = x.currentTime + .02; for (const d of b) { const k = x.createBufferSource(), g = x.createGain(); k.buffer = d; k.connect(g).connect(cikis); k.onended = () => g.disconnect(); k.start(t); t += d.duration + SOZARA; sozCalan.push({ k, g }); }
+  } catch {}
+}
