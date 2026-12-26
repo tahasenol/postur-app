@@ -2,6 +2,8 @@
 
 Kişisel postür egzersizi. Bozukluğunu seçersin, cetvelsiz birkaç ev testi yaparsın, sekiz hareketlik tek bir program kurulur. Her seans üç boyutlu omurganın bir parçasını yerine oturtur.
 
+![Dik tanıtım görselleri](tanitim/hepsi.jpg)
+
 - Mağazasız kurulur: [siteyi](https://tahasenol.github.io/postur-app/) telefonda aç, paylaş ya da menü tuşundan "Ana Ekrana Ekle".
 - Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır ve geri yüklenir.
 - İlk açılıştan sonra internetsiz çalışır.
@@ -11,9 +13,13 @@ Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
 
 ## Dosyalar
 
-`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `cam.js` alt menü, `cek.js` aşağı çekme, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
+`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `tur.js` ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir), `cam.js` alt menü, `cek.js` aşağı çekme, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
+
+## Tanıtım görselleri
+
+`tanitim/` klasöründeki dokuz görsel App Store ölçüsündedir (1320×2868), paylaşmak içindir ve siteye konmaz. Uygulamanın gerçek ekranlarından üretilir. Ekranlar değişince `node tanitim/gorsel.cjs` ile yenilenir (playwright ve pillow gerekir). Yalnız yazı ya da yerleşim değiştiyse `node tanitim/gorsel.cjs duzen` yeter. Aynı komut, bağlantı paylaşılınca görünen `simge/kapak.jpg` dosyasını da üretir.
 
 ## Hatırlatma sunucusu
 
