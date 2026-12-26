@@ -12,7 +12,8 @@ export async function kurIste() { if (!istem) return false; const e = istem; ist
 export let bekliyor = false;
 export function baslat(yenile, mesaj) {
   if (!yerel) return; let vardi = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return navigator.serviceWorker.ready; }).then(r => r.active?.postMessage('denetle')).catch(() => {});
+  // ilk açılışta çevrimdışı kopya, ekran gelmeden bağlantıyı bölüşmesin
+  setTimeout(() => navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); }); return navigator.serviceWorker.ready; }).then(r => r.active?.postMessage('denetle')).catch(() => {}), vardi ? 0 : 2500);
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (vardi) { bekliyor = true; yenile(); } vardi = true; }); navigator.serviceWorker.addEventListener('message', e => mesaj(e.data));
   if (kurulu) navigator.storage?.persist?.().catch(() => {});
 }

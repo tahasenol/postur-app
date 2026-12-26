@@ -89,18 +89,27 @@ var OLCU = {
 };
 const olculer = c => { const o = odaklar(c), b = c.boz || [], l = []; const e = (...k) => k.forEach(x => l.includes(x) || l.push(x)); if (o.includes('bas') || o.includes('toraks')) e('tBas'); if (o.includes('toraks')) e('esnek'); if (o.includes('bas')) e('boyun'); if (o.includes('omuz')) e('kalem', 'melek'); if (b.includes('kanat')) e('kanat'); if (o.includes('on') || o.includes('arka')) e('tBel'); if (o.includes('on')) e('thomas'); if (o.includes('lat')) e('adams'); if (o.includes('alt')) e('diz'); if (['duztaban', 'pron', 'yuksekkemer'].some(k => b.includes(k))) e('ayak'); e('plank'); return l; };
 const AGRI = Q('agri', 'Son bir haftada ağrın ne kadardı?', '0 hiç yok, 10 dayanılmaz.', [['boyun', 'Boyun'], ['sirt', 'Sırt'], ['bel', 'Bel']], { tip: 'kaydir' }), SIL = Q('sil', 'Figürü kendine benzet', 'Aynaya yandan bak ya da yandan bir fotoğrafını aç, çubukları oynat.', [['bas', 'Baş öne', 0], ['toraks', 'Sırt yuvarlak', 0], ['omuz', 'Omuz önde', 0], ['bel', 'Bel çukuru', -3]], { tip: 'siluet' }), FOTO = Q('cva', 'İstersen fotoğraftan ölçelim', 'Yandan bir fotoğrafta iki noktayı işaretle, baş açını hesaplayayım. Fotoğraf telefonundan çıkmaz ve kaydedilmez.', null, { tip: 'foto', l: 'Baş açısı' });
+const OTUR = Q('otur', 'Günde kaç saat oturuyorsun?', 'İşte, evde ve yolda geçen toplam süre.', [[3, '4 saatten az'], [5, '4 ile 7 saat'], [8, '7 ile 10 saat'], [11, '10 saatten fazla']]), GECMIS = Q('gecmis', 'Son 3 ayda düzenli egzersiz yaptın mı?', 'Yükünü ayarlar.', [[0, 'Hayır'], [1, 'Ara sıra'], [2, 'Haftada 2 ve üzeri']]), DKS = Q('dk', 'Günde en fazla ne kadar ayırırsın?', 'Program kısa başlar, bu sınıra kademeli uzar.', [[15, '15 dakika'], [20, '20 dakika'], [25, '25 dakika']]);
 // seansın bağlandığı iş ve önerilen saat
 var BAG = { sabah: ['Sabah kalkınca', '07:30'], ogle: ['Öğle arasında', '12:30'], donus: ['İşten ya da okuldan gelince', '18:30'], gece: ['Yatmadan önce', '21:30'] };
-function sorular(c, tekrar) {
+// Her hareketin başlangıç duruşu ve gereci: dinlenirken yazıyla ve sesle önceden söylenir
+var YER = {
+  kedi: ['Ellerin ve dizlerin yerde'], kobra: ['Yüzüstü uzan, kolların yanında'], kurek: ['Ayakta, bant göğüs hizasında', 'bant'], yuz: ['Ayakta, bant yüz hizasında', 'bant'], duvar: ['Yüzün duvara dönük, ön kolların duvarda'], olu: ['Sırtüstü yat, dizlerin havada bükülü'], kopru: ['Sırtüstü yat, tabanların yerde'], kalca: ['Bir dizin yerde, öteki ayağın önde'], mentese: ['Ayakta, bant ayaklarının altında', 'bant'],
+  cene: ['Ayakta dik dur, karşıya bak'], rulo: ['Sırtüstü yat, rulo kürek kemiklerinin altında', 'havlu rulosu'], tilt: ['Sırtüstü yat, dizlerin bükülü'], kus: ['Ellerin ve dizlerin yerde'], comel: ['Sandalyenin önünde, arkan dönük', 'sandalye'], topuk: ['Duvara dönük dur, ellerin duvarda'], gogus: ['Ayakta, ellerin arkanda kenetli'], hamgerme: ['Sırtüstü yat, bant bir ayağının altında', 'bant'], sfenks: ['Yüzüstü uzan, ön kolların yerde']
+};
+const GDIZ = { 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }; // 0 pazartesi
+// 5 dakikalık kısa seans: bir ısınma, üç güçlendirme (gövde ve kalça günaşırı), bir germe
+const KISA = { Isınma: 35, Güçlendirme: 50, Germe: 45, ara: 10 }, kisaPlan = (l, n) => { const g = l.filter(k => turu(k) === 'Güçlendirme'), i = l.filter(k => turu(k) === 'Isınma'), e = l.filter(k => turu(k) === 'Germe'); return [i[0], ...g.filter((_, j) => j < 2 || j === 2 + n % 2), e[n % 2] || e[0]].filter(Boolean); };
+// ilk değerlendirme kısadır; detay, ilk seanstan sonra önerilen ev testleridir
+function sorular(c, tekrar, detay) {
   const o = odaklar(c), oz = []; for (const e of o) { const q = OZEL[e === 'on' || e === 'arka' ? 'bel' : e]; if (!oz.includes(q)) oz.push(q); } const t = olculer(c).map(k => OLCU[k]), sag = o.some(e => ['bas', 'toraks', 'omuz', 'on', 'arka'].includes(e));
+  const KILIT = [OZEL.omuz, OZEL.lat, OZEL.alt], tani = o.includes('bas') || o.includes('toraks') ? [FOTO] : [];
+  if (detay) return [...oz.filter(q => !KILIT.includes(q)), OTUR, GECMIS, ...(sag ? [SIL] : []), ...t, ...tani, DKS];
   if (tekrar) return [AGRI, ...t, ...(o.includes('bas') || o.includes('toraks') ? [FOTO] : [])];
-  return [Q('boz', 'Hangilerinin sende olduğunu biliyorsun?', 'Birden fazla seçebilirsin. Sorular ve program seçimine göre kurulur.', null, { tip: 'boz' }), ...oz, AGRI,
+  return [Q('boz', 'Hangilerinin sende olduğunu biliyorsun?', 'Birden fazla seçebilirsin. Program seçimine göre kurulur.', null, { tip: 'boz' }), ...oz.filter(q => KILIT.includes(q)), AGRI,
     Q('bayrak', 'Şunlardan biri var mı?', 'Güvenlik kontrolü. Yeni gelişen bir durum varsa seç.', [['travma', 'Yakın zamanda travma'], ['gece', 'İstirahatte geçmeyen gece ağrısı'], ['noro', 'Kuvvet kaybı, uyuşma veya yürüme bozukluğu'], ['sfinkter', 'Sfinkter kusuru, ateş veya açıklanamayan kilo kaybı']], { cok: 2 }),
-    Q('otur', 'Günde kaç saat oturuyorsun?', 'İşte, evde ve yolda geçen toplam süre.', [[3, '4 saatten az'], [5, '4 ile 7 saat'], [8, '7 ile 10 saat'], [11, '10 saatten fazla']]), Q('gecmis', 'Son 3 ayda düzenli egzersiz yaptın mı?', 'Başlangıç yükünü ayarlar.', [[0, 'Hayır'], [1, 'Ara sıra'], [2, 'Haftada 2 ve üzeri']]),
-    ...(sag ? [SIL] : []), ...t, ...(o.includes('bas') || o.includes('toraks') ? [FOTO] : []),
     Q('band', 'Direnç bandın var mı?', 'Ekipmansız da bir plan kurulur.', [[1, 'Var'], [0, 'Yok']]),
-    Q('dk', 'Günde en fazla ne kadar ayırırsın?', 'Önerim 25 dakika. Program kısa başlar, bu sınıra kademeli uzar.', [[15, '15 dakika'], [20, '20 dakika'], [25, '25 dakika']]),
-    Q('gun', 'Haftada kaç gün?', 'Önerim 5 gün. Çalışmaların çoğu haftada 3 uzun seans kullanmış, evde kısa ve sık olanı sürdürmek daha kolay.', [[3, '3 gün'], [4, '4 gün'], [5, '5 gün'], [6, '6 gün']]),
+    Q('gunler', 'Hangi günler çalışacaksın?', 'Önerim 5 gün. Nöbetin ya da dersin olan günleri boş bırak, sonradan Ayarlar’dan değiştirirsin.', null, { tip: 'gunler' }),
     Q('bag', 'Seansı günün neresine bağlayalım?', 'Her gün aynı işin arkasından yapılan hareket daha kolay alışkanlığa dönüşür.', Object.entries(BAG).map(([k, b]) => [k, b[0]]))];
 }
 // --- puanlama: her eksen 0-3

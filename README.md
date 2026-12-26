@@ -1,6 +1,6 @@
 # Postür
 
-Kişisel postür egzersizi. Bozukluğunu seçersin, cetvelsiz birkaç ev testi yaparsın, sekiz hareketlik tek bir program kurulur. Her seans üç boyutlu omurganın bir parçasını yerine oturtur.
+Kişisel postür egzersizi. Bozukluğunu seçersin, iki dakikada sekiz hareketlik tek bir program kurulur; ilk seanstan sonra cetvelsiz birkaç ev testiyle ince ayarlanır. Her seans üç boyutlu omurganın bir parçasını yerine oturtur.
 
 ![Postür tanıtım görselleri](tanitim/hepsi.jpg)
 
@@ -8,6 +8,8 @@ Kişisel postür egzersizi. Bozukluğunu seçersin, cetvelsiz birkaç ev testi y
 - Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır ve geri yüklenir.
 - İlk açılıştan sonra internetsiz çalışır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
+
+Bir gün, seansın en az %60'ı yapılınca tamamlanmış sayılır; yarım seanslar aynı gün içinde toplanır. Beş dakikalık kısa seans yalnız seriyi korur.
 
 Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
 

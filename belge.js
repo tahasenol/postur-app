@@ -1,17 +1,17 @@
 // Etkinlik kimliği (dik-…@dik) eski addan kalmadır, değişirse takvimde çift kayıt oluşur.
 // Dosyalar: takvim (.ics), tek sayfalık PDF ve kaydetme yolu. Hepsi cihazda üretilir.
-const iki = n => String(n).padStart(2, '0'), GUNLER = { 3: ['MO', 'WE', 'FR'], 4: ['MO', 'TU', 'TH', 'SA'], 5: ['MO', 'TU', 'WE', 'TH', 'FR'], 6: ['MO', 'TU', 'WE', 'TH', 'FR', 'SA'] }, AD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+const iki = n => String(n).padStart(2, '0'), HAF = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'], ISGUNU = HAF.slice(0, 5), AD = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const yerel = d => `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}T${iki(d.getHours())}${iki(d.getMinutes())}00`, kacis = s => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
 const katla = s => { const e = new TextEncoder(), o = []; let y = '', n = 0; for (const c of s) { const b = e.encode(c).length; if (n + b > 73) { o.push(y); y = ' '; n = 1; } y += c; n += b; } o.push(y); return o.join('\r\n'); };
 // bildirim sunucusuna giden liste: önümüzdeki iki haftanın seans ve mola saatleri
-export function olayListesi({ saat, gun, dk, mola, bitti, simdi = new Date() }) {
-  const l = []; for (let g = 0; g < 14; g++) { const d = new Date(simdi); d.setDate(d.getDate() + g); const ad = AD[d.getDay()], ek = (s, o) => { const [h, m] = s.split(':'), t = new Date(d); t.setHours(+h, +m, 0, 0); if (+t > +simdi) l.push({ t: +t, ...o }); }; if (saat && GUNLER[gun].includes(ad) && !(g === 0 && bitti)) ek(saat, { v: 's', dk }); if (GUNLER[5].includes(ad)) for (const s of mola) if (s !== saat) ek(s, { v: 'm' }); }
+export function olayListesi({ saat, gunler, dk, mola, bitti, simdi = new Date() }) {
+  const l = []; for (let g = 0; g < 14; g++) { const d = new Date(simdi); d.setDate(d.getDate() + g); const ad = AD[d.getDay()], ek = (s, o) => { const [h, m] = s.split(':'), t = new Date(d); t.setHours(+h, +m, 0, 0); if (+t > +simdi) l.push({ t: +t, ...o }); }; if (saat && gunler.some(i => HAF[i] === ad) && !(g === 0 && bitti)) ek(saat, { v: 's', dk }); if (ISGUNU.includes(ad)) for (const s of mola) if (s !== saat) ek(s, { v: 'm' }); }
   return l.sort((a, b) => a.t - b.t);
 }
-export function takvimMetni({ saat, bag, gun, dk, hafta, mola, simdi = new Date() }) {
+export function takvimMetni({ saat, bag, gunler, dk, hafta, mola, simdi = new Date() }) {
   const damga = simdi.toISOString().replace(/[-:]|\.\d+/g, ''), son = new Date(simdi); son.setDate(son.getDate() + hafta * 7); son.setHours(23, 59, 0, 0);
   const olay = (id, s, dak, gunler, ad, ac) => { const [h, m] = s.split(':'), d = new Date(simdi); d.setHours(+h, +m, 0, 0); while (d <= simdi || !gunler.includes(AD[d.getDay()])) d.setDate(d.getDate() + 1); const b = new Date(+d + dak * 6e4); return ['BEGIN:VEVENT', `UID:dik-${id}@dik`, `DTSTAMP:${damga}`, `SEQUENCE:${Math.floor(+simdi / 6e4) % 2e9}`, `DTSTART:${yerel(d)}`, `DTEND:${yerel(b)}`, `RRULE:FREQ=WEEKLY;UNTIL=${yerel(son)};BYDAY=${gunler.join()}`, `SUMMARY:${kacis(ad)}`, `DESCRIPTION:${kacis(ac)}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${kacis(ad)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT']; };
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Postur//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Postür', ...olay('seans', saat, dk, GUNLER[gun], 'Postür: günün seansı', `${bag ? bag + '. ' : ''}${dk} dakika.`), ...mola.flatMap((s, i) => olay('mola' + i, s, 1, GUNLER[5], 'Postür: 1 dakikalık mola', 'Ayağa kalk, uygulamada mini molayı başlat.')), 'END:VCALENDAR'].map(katla).join('\r\n') + '\r\n';
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Postur//TR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Postür', ...olay('seans', saat, dk, gunler.map(i => HAF[i]), 'Postür: günün seansı', `${bag ? bag + '. ' : ''}${dk} dakika.`), ...mola.flatMap((s, i) => olay('mola' + i, s, 1, ISGUNU, 'Postür: 1 dakikalık mola', 'Ayağa kalk, uygulamada mini molayı başlat.')), 'END:VCALENDAR'].map(katla).join('\r\n') + '\r\n';
 }
 // claude.ai içinde kaydetme yeteneği, kendi sitesinde sıradan indirme. Sonuç: tamam, vazgec, yok
 const indir = window.claude?.use ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : null;

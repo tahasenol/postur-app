@@ -74,7 +74,7 @@ export function temala(t0, gunduz) { const t = tema = gunduz ? { ...t0, ...t0.g,
 
 // --- durum
 const D = { dur: null, kas: {}, say: 24, sira: -1, dus: null, dol: .5, yon: 0, egim: .06, kutu: null, duvar: null, bant: null, legen: true, nefes: 0, kurgu: null, yalniz: false, ciz: null };
-let nefBit = 0, nefT = 0, kadraj = null, W = 0, H = 0, ele = 0, hiz = 0, tut = null, istendi = 0, surucu = null, sonT = 0;
+let nefBit = 0, nefT = 0, kadraj = null, W = 0, H = 0, ele = 0, hiz = 0, tut = null, istendi = 0, surucu = null, sonT = 0, kirli = true, kalite = 1, agir = 0, kareN = 0;
 const yerlestir = (o, a, b, kay = 0) => { const an = (a[2] + b[2]) / 2 * R, c = Math.cos(an), s = Math.sin(an), x = (a[0] + b[0]) / 2 - s * kay, y = (a[1] + b[1]) / 2 + c * kay; o.position.set(x, y, 0); o.rotation.set(Math.PI, 0, an, 'ZYX'); };
 function uygula() {
   let du0 = D.dur; if (D.nefes && nefT) { const s = .5 - .5 * Math.cos(nefT * 1.45); du0 = { ...du0, K: du0.K - 1.1 * s, C: du0.C - .7 * s, om: (du0.om || 0) - .45 * s }; }
@@ -120,9 +120,12 @@ export function kur(o) { // { d:[duruşlar], yon, egim, aralik, ust, alt, kas, s
 export const ayar = o => { Object.assign(D, o); istek(); };
 export const sur = f => { surucu = f; sonT = 0; istek(); };
 const cizK = () => { const c = uygula(); for (const t of zU.t.value) t.x -= zemin.position.x; bak(D.yon + ele); if (duvar.visible) { const on_ = (kam.position.x - D.duvar) * Math.sign(D.duvar) < 0; mDuvar.opacity = on_ ? .55 : .1; mDuvar.depthWrite = on_; duvar.renderOrder = on_ ? 0 : 7; } ren.render(sah, kam); if (D.ciz) { const v = V(0, 0, 0); D.ciz(omur.map(o => { v.copy(o.position).applyMatrix4(kok.matrixWorld).project(kam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; })); } return c; };
-const boy = () => { const k = tuval.parentElement; if (!k) return false; const w = k.clientWidth, h = k.clientHeight; if (!w || !h) return false; if (w !== W || h !== H) { W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2.5)); ren.setSize(w, h); kam.aspect = w / h; kam.updateProjectionMatrix(); } return true; };
-function kare(t) { istendi = 0; if (!beden || !D.dur) return; const dt = sonT ? Math.min(.1, (t - sonT) / 1000) : .016; sonT = t; if (!tut && Math.abs(hiz) > 1e-4) { ele += hiz * dt * 60; hiz *= Math.pow(.93, dt * 60); } const f = surucu, devam = f?.(dt, t); if (!devam && surucu === f) surucu = null; /* biten sürücü bırakılır, yoksa nefes onu her karede yeniden çağırır ve sesi üst üste çalar */ const nf = D.nefes && t < nefBit; nefT = D.nefes ? t / 1000 : 0; if (boy()) cizK(); if (devam || Math.abs(hiz) > 1e-4) istek(); else { sonT = 0; if (nf) setTimeout(istek, 24); } }
-export function istek() { if (!istendi && ren && !document.hidden) istendi = requestAnimationFrame(kare); }
+const boy = () => { const k = tuval.parentElement; if (!k) return false; const w = k.clientWidth, h = k.clientHeight; if (!w || !h) return false; if (w !== W || h !== H) { W = w; H = h; ren.setPixelRatio(Math.max(1, Math.min(devicePixelRatio || 1, 2.5) * kalite)); ren.setSize(w, h); kirli = true; kam.aspect = w / h; kam.updateProjectionMatrix(); } return true; };
+/* Zorlanan telefonda çözünürlük kademeli düşer: 60 karenin 40'ı 40 ms'yi aşarsa bir basamak iner */
+const olc = ms => { if (window.tamKalite || kalite < .55) return; kareN++; if (ms > 40) agir++; if (kareN < 60) return; if (agir >= 40) { kalite *= .8; W = 0; } kareN = agir = 0; };
+function kare(t) { istendi = 0; if (!beden || !D.dur) return; if (sonT) olc(t - sonT); const dt = sonT ? Math.min(.1, (t - sonT) / 1000) : .016; sonT = t; if (!tut && Math.abs(hiz) > 1e-4) { ele += hiz * dt * 60; hiz *= Math.pow(.93, dt * 60); } const f = surucu, devam = f?.(dt, t); if (!devam && surucu === f) surucu = null; /* biten sürücü bırakılır, yoksa nefes onu her karede yeniden çağırır ve sesi üst üste çalar */ const nf = D.nefes && t < nefBit; nefT = D.nefes ? t / 1000 : 0; /* figür kıpırdamadıysa (tutma, dinlenme, duraklatma) yeniden çizilmez */ if (boy() && (kirli || nf || Math.abs(hiz) > 1e-4)) { cizK(); kirli = false; } if (devam || Math.abs(hiz) > 1e-4) iste(); else { sonT = 0; if (nf) setTimeout(istek, 24); } }
+const iste = () => { if (!istendi && ren && !document.hidden) istendi = requestAnimationFrame(kare); };
+export function istek() { kirli = true; iste(); }
 document.addEventListener('visibilitychange', () => { sonT = 0; istek(); });
 export function tak(ev) { if (!tuval) return; if (tuval.parentElement !== ev) ev.prepend(tuval); istek(); }
 new ResizeObserver(istek).observe(document.documentElement); if (tuval) {
