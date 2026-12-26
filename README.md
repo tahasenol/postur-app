@@ -21,6 +21,8 @@ Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
 
+Model `node uret/yont.mjs`, `node uret/insan.mjs` ve son olarak `node uret/sadelestir.mjs <meshoptimizer yolu>` ile üretilir. Son adım kemikleri sadeleştirir, omuz ağırlığını ve yansıma haritasını (`uret/ortam.bin`, `uret/ortam.cjs` üretir) dosyaya koyar; telefon bunları hesaplamaz.
+
 Simge `NODE_PATH=$(npm root -g) node uret/simge.mjs` ile yeniden üretilir (Playwright gerekir). Aynı omur çizimi çekme ipinde de kullanılır.
 
 Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kaydından alınır, özet cümlesi makalenin özetindeki sayıları aşmaz.

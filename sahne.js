@@ -1,6 +1,5 @@
 // Tek tuval, tek sahne: cam beden, içindeki omurga, çalışan kaslar, zemin ve gereçler.
 import * as THREE from 'three';
-import { RoomEnvironment } from './three/RoomEnvironment.js';
 import { coz, kar, R } from './iskelet.js';
 export { coz, kar };
 export const KASLAR = ['gluteus', 'karin', 'ekstansor', 'trapez', 'serratus', 'psoas', 'hamstring', 'boyun'];
@@ -15,7 +14,14 @@ export let ren = null; try { ren = new THREE.WebGLRenderer({ antialias: true, al
 export const tuval = ren?.domElement; if (tuval) tuval.className = 'uc';
 const sah = new THREE.Scene(), kam = new THREE.PerspectiveCamera(22, 1, 10, 3000), kok = new THREE.Object3D(); sah.add(kok);
 const isik = new THREE.DirectionalLight('#fff', 2.1), arka = new THREE.DirectionalLight('#cfe6ff', 1.6); sah.add(isik, arka, isik.target, arka.target);
-const ortam = () => { sah.environment = new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(), .04).texture; }; if (ren) { ortam(); sah.environmentIntensity = .5; tuval.addEventListener('webglcontextrestored', () => { ortam(); istek(); }); }
+if (ren) { sah.environmentIntensity = .5; tuval.addEventListener('webglcontextrestored', () => istek()); }
+// yansıma haritası önceden hesaplanıp model.bin içine konur (uret/ortam.cjs): telefonda hesaplamak ekranı donduruyordu
+function ortam(d) {
+  const n = d.length / 6, a = new Uint16Array(n * 4), bos = new Uint16Array(256 * 256 * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) a[i * 4 + k] = d[k * n + i] << 8 | d[(3 + k) * n + i]; a[i * 4 + 3] = 0x3c00; }
+  // küpün 32, 16 ve 8 piksellik kademeleri dosyadan gelir; daha keskin kademeleri okuyacak kadar parlak malzeme (pürüzlülük < .4) yok, boş kalırlar
+  let y = 0; const yuz = b => [...Array(6)].map(() => { const dolu = b < 64 && b > 4, data = dolu ? a.subarray(y, y += b * b * 4) : bos.subarray(0, b * b * 4), image = { width: b, height: b, data }; return { isDataTexture: true, image }; });
+  const t = new THREE.Texture(yuz(256)); t.isCubeTexture = t.isPMREMTexture = t.isRenderTargetTexture = true; t.mipmaps = [128, 64, 32, 16, 8, 4].map(b => ({ image: yuz(b), width: b * 2 })); t.mapping = 301; t.type = 1016; t.format = 1023; t.magFilter = 1006; t.minFilter = 1008; t.generateMipmaps = t.flipY = false; t.unpackAlignment = 1; t.needsUpdate = true; sah.environment = t; // 301: küp, 1016: yarım duyarlık, 1023: RGBA, 1006/1008: doğrusal
+}
 
 const U = { av: { value: 0 }, ten: { value: C('#fff') }, kenar: { value: C('#fff') }, kasR: { value: C('#fff') }, B: { value: Array.from({ length: 21 }, () => new THREE.Vector4()) }, k1: { value: new THREE.Vector4() }, k2: { value: new THREE.Vector4() }, dol: { value: .5 }, isk: { value: V(.3, .8, .6) }, Z: { value: new Float32Array(21) }, vx: { value: 0 }, diz: { value: new THREE.Vector2() }, yan: { value: 0 }, Q: { value: new Float32Array(54) }, Pr: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, Bk: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, Ph: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } };
 const BV = `attribute vec4 kb,kw,m1,m2;attribute vec3 f;attribute float ao,ka;uniform vec4 B[21];uniform vec4 k1,k2;uniform float Z[21],vx,av;uniform vec2 diz;uniform float yan;uniform mat3 Q[6];uniform vec3 Pr[6],Ph[6];uniform vec4 Bk[4];varying vec3 vN,vP;varying float vM,vA,vK;varying vec2 vL;
@@ -52,29 +58,24 @@ const duvar = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mDuvar), kutu = new
 let beden = null, on = null, omur = [], disk = [], legen = null, tema = TEMALAR.film, hazirOl; export const hazir = new Promise(r => hazirOl = r);
 const YONK = coz((await import('./iskelet.js')).YONTU).K;
 
-// omuzda kol ve gövde ağırlığını ağ üzerinde yayar: kol yana açılınca koltuk altı yırtılmasın diye
-function omuzYay(g) {
-  const p = g.attributes.position, b = g.attributes.kb.array, w = g.attributes.kw.array, ix = g.index.array, N = p.count, es = new Int32Array(N), ad = new Map(); let a = new Float32Array(N);
-  for (let i = 0; i < N; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; es[i] = ad.get(k) ?? (ad.set(k, i), i); let t = 0, q = 0; for (let j = i * 4; j < i * 4 + 4; j++) { t += w[j]; if (b[j] > 8 && b[j] < 15) q += w[j]; } a[i] = q / t; }
-  const yak = i => Math.hypot(p.getX(i) - YONK[9][0], p.getY(i) - YONK[9][1], Math.abs(p.getZ(i)) - 19) < 24, uz = i => { const d = Math.hypot(p.getX(i) - YONK[9][0], p.getY(i) - YONK[9][1], Math.abs(p.getZ(i)) - 19), q = Math.min(1, Math.max(0, (22 - d) / 13)); return q * q * (3 - 2 * q); }, a0 = a, kn = new Set(); for (let i = 0; i < ix.length; i += 3) for (let j = 0; j < 3; j++) { const u = es[ix[i + j]], v = es[ix[i + (j + 1) % 3]]; if (u !== v && yak(u) && yak(v)) kn.add(u < v ? u * N + v : v * N + u); }
-  const E = [...kn].map(k => [Math.floor(k / N), k % N]); for (let t = 0; t < 60; t++) { const s = new Float32Array(N), n = new Uint16Array(N); for (const [u, v] of E) { s[u] += a[v]; s[v] += a[u]; n[u]++; n[v]++; } for (let i = 0; i < N; i++) if (n[i]) s[i] = .5 * a[i] + .5 * s[i] / n[i]; else s[i] = a[i]; a = s; }
-  g.setAttribute('ka', new THREE.BufferAttribute(Float32Array.from(es, i => a0[i] + (a[i] - a0[i]) * uz(i)), 1));
-}
 export async function yukle() {
   const b = await (await fetch('model.bin')).arrayBuffer(), n = new DataView(b).getUint32(0, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), t0 = 4 + n;
-  const geo = (m, ek) => { const g = new THREE.BufferGeometry(), al = (T, [o, l]) => new T(b, t0 + o, l), p = Float32Array.from(al(Int16Array, m.p), v => v / m.ol); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const al = (T, [o, l]) => new T(b, t0 + o, l), geo = (m, ek) => { const g = new THREE.BufferGeometry(), p = Float32Array.from(al(Int16Array, m.p), v => v / m.ol); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     const q = al(Int8Array, m.n), nn = new Int8Array(q.length / 4 * 3); if (ek) { g.setAttribute('ao', new THREE.BufferAttribute(Int8Array.from({ length: q.length / 4 }, (_, i) => q[i * 4 + 3]), 1, true)); g.setAttribute('f', new THREE.BufferAttribute(Float32Array.from(al(Int16Array, m.f), v => v / m.ol), 3)); } for (let i = 0; i < q.length / 4; i++) for (let k = 0; k < 3; k++) nn[i * 3 + k] = q[i * 4 + k]; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3, true)); g.setIndex(new THREE.BufferAttribute(al(m.u32 ? Uint32Array : Uint16Array, m.i), 1));
     if (ek) { g.setAttribute('kb', new THREE.BufferAttribute(al(Uint8Array, m.b), 4)); g.setAttribute('kw', new THREE.BufferAttribute(al(Uint8Array, m.w), 4, true)); const k = al(Uint8Array, m.k), a = new Uint8Array(k.length / 2), c = new Uint8Array(k.length / 2); for (let i = 0; i < k.length / 8; i++) for (let s = 0; s < 4; s++) { a[i * 4 + s] = k[i * 8 + s]; c[i * 4 + s] = k[i * 8 + 4 + s]; } g.setAttribute('m1', new THREE.BufferAttribute(a, 4, true)); g.setAttribute('m2', new THREE.BufferAttribute(c, 4, true)); } return g; };
-  const G = geo(j.beden, 1); omuzYay(G); on = new THREE.Mesh(G, once); beden = new THREE.Mesh(G, cam); on.renderOrder = 4; beden.renderOrder = 5; on.frustumCulled = beden.frustumCulled = false; kok.add(on, beden);
+  ortam(al(Uint8Array, j.ortam)); const G = geo(j.beden, 1); G.setAttribute('ka', new THREE.BufferAttribute(al(Uint16Array, j.beden.ka), 1, true)); on = new THREE.Mesh(G, once); beden = new THREE.Mesh(G, cam); on.renderOrder = 4; beden.renderOrder = 5; on.frustumCulled = beden.frustumCulled = false; kok.add(on, beden);
   const T = [geo(j.bel), geo(j.sirt), geo(j.boyun)], dg = new THREE.SphereGeometry(1, 28, 12);
   for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(T[i < 5 ? 0 : i < 17 ? 1 : 2], mKemik), d = new THREE.Mesh(dg, mDisk); const s = i < 5 ? 1 - i * .02 : i < 17 ? 1.12 - (i - 5) * .024 : 1.02; m.scale.setScalar(s * .96); if (i === 23) m.scale.set(.75, .9, 1.25); d.scale.set(.52 - (i > 16) * .22, (i < 5 ? 1.75 : i < 17 ? 1.5 : .92) * s, (i < 5 ? 2.45 : i < 17 ? 1.7 : 1.25) * s); m.renderOrder = 1; d.renderOrder = 1; omur.push(m); disk.push(d); kok.add(m, d); }
-  legen = new THREE.Mesh(geo(j.legen), mKemik); legen.scale.setScalar(.88); legen.renderOrder = 1; kok.add(legen); temala(tema); hazirOl(); istek();
+  legen = new THREE.Mesh(geo(j.legen), mKemik); legen.scale.setScalar(.88); legen.renderOrder = 1; kok.add(legen); temala(tema);
+  // gölgelendiriciler ilk kareden önce, ekranı kilitlemeden derlenir; derleyici gecikirse en çok 1,5 sn beklenir
+  if (tema.film) { const g = new THREE.Object3D(); g.add(new THREE.Mesh(G, cam), ...[mFilm, mDiskF].map((m, i) => new THREE.Mesh(i ? dg : T[0], m))); await Promise.race([ren.compileAsync(g, kam, sah).catch(() => {}), new Promise(r => setTimeout(r, 1500))]); }
+  hazirOl(); istek();
 }
 export function temala(t0, gunduz) { const t = tema = gunduz ? { ...t0, ...t0.g, gunduz: 1 } : t0, film = t.film; for (const m of [mFilm, mHayal, mSira, mDiskF, ...mKurF]) { m.uniforms.n.value = gunduz ? 1 : 0; m.blending = gunduz ? 1 : 2; m.needsUpdate = true; } zU.zc.value.setRGB(...(gunduz ? [.62, .65, .69] : [.055, .058, .066])); mGerec.color.set(gunduz ? '#b9bec6' : '#26282d'); mDuvar.color.set(gunduz ? '#aab0b9' : '#3a3d44'); sah.environmentIntensity = gunduz ? .75 : .5; U.ten.value.set(t.ten); U.kenar.value.set(t.kenar); U.kasR.value.set(t.kas); mKemik.color.set(t.kemik); for (const m of mKurK) m.color.set(t.kemik); mDisk.color.set(t.disk); for (const m of [mFilm, mHayal]) m.uniforms.r.value.set(film ? t.kemik : t.kenar); mDiskF.uniforms.r.value.set(t.disk); mSira.uniforms.r.value.set(t.v); zU.v.value.set(t.v); mBant.color.set(t.v); istek(); }
 
 // --- durum
 const D = { dur: null, kas: {}, say: 24, sira: -1, dus: null, dol: .5, yon: 0, egim: .06, kutu: null, duvar: null, bant: null, legen: true, nefes: 0, kurgu: null, yalniz: false, ciz: null };
-let nefBit = 0, nefT = 0, kadraj = null, W = 0, H = 0, ele = 0, hiz = 0, tut = null, istendi = 0, surucu = null, sonT = 0, kirli = true, kalite = 1, agir = 0, kareN = 0;
+let nefBit = 0, nefT = 0, kadraj = null, W = 0, H = 0, ele = 0, hiz = 0, tut = null, istendi = 0, surucu = null, sonT = 0, kirli = true, kalite = 1, agir = 0, kareN = 0, uyku = 0;
 const yerlestir = (o, a, b, kay = 0) => { const an = (a[2] + b[2]) / 2 * R, c = Math.cos(an), s = Math.sin(an), x = (a[0] + b[0]) / 2 - s * kay, y = (a[1] + b[1]) / 2 + c * kay; o.position.set(x, y, 0); o.rotation.set(Math.PI, 0, an, 'ZYX'); };
 function uygula() {
   let du0 = D.dur; if (D.nefes && nefT) { const s = .5 - .5 * Math.cos(nefT * 1.45); du0 = { ...du0, K: du0.K - 1.1 * s, C: du0.C - .7 * s, om: (du0.om || 0) - .45 * s }; }
@@ -123,7 +124,7 @@ const cizK = () => { const c = uygula(); for (const t of zU.t.value) t.x -= zemi
 const boy = () => { const k = tuval.parentElement; if (!k) return false; const w = k.clientWidth, h = k.clientHeight; if (!w || !h) return false; if (w !== W || h !== H) { W = w; H = h; ren.setPixelRatio(Math.max(1, Math.min(devicePixelRatio || 1, 2.5) * kalite)); ren.setSize(w, h); kirli = true; kam.aspect = w / h; kam.updateProjectionMatrix(); } return true; };
 /* Zorlanan telefonda çözünürlük kademeli düşer: 60 karenin 40'ı 40 ms'yi aşarsa bir basamak iner */
 const olc = ms => { if (window.tamKalite || kalite < .55) return; kareN++; if (ms > 40) agir++; if (kareN < 60) return; if (agir >= 40) { kalite *= .8; W = 0; } kareN = agir = 0; };
-function kare(t) { istendi = 0; if (!beden || !D.dur) return; if (sonT) olc(t - sonT); const dt = sonT ? Math.min(.1, (t - sonT) / 1000) : .016; sonT = t; if (!tut && Math.abs(hiz) > 1e-4) { ele += hiz * dt * 60; hiz *= Math.pow(.93, dt * 60); } const f = surucu, devam = f?.(dt, t); if (!devam && surucu === f) surucu = null; /* biten sürücü bırakılır, yoksa nefes onu her karede yeniden çağırır ve sesi üst üste çalar */ const nf = D.nefes && t < nefBit; nefT = D.nefes ? t / 1000 : 0; /* figür kıpırdamadıysa (tutma, dinlenme, duraklatma) yeniden çizilmez */ if (boy() && (kirli || nf || Math.abs(hiz) > 1e-4)) { cizK(); kirli = false; } if (devam || Math.abs(hiz) > 1e-4) iste(); else { sonT = 0; if (nf) setTimeout(istek, 24); } }
+function kare(t) { istendi = 0; if (!beden || !D.dur) return; if (sonT) olc(t - sonT); const dt = sonT ? Math.min(.1, (t - sonT) / 1000) : .016; sonT = t; if (!tut && Math.abs(hiz) > 1e-4) { ele += hiz * dt * 60; hiz *= Math.pow(.93, dt * 60); } const f = surucu, devam = f?.(dt, t); if (!devam && surucu === f) surucu = null; /* biten sürücü bırakılır, yoksa nefes onu her karede yeniden çağırır ve sesi üst üste çalar */ const nf = D.nefes && t < nefBit; nefT = D.nefes ? t / 1000 : 0; /* figür kıpırdamadıysa (tutma, dinlenme, duraklatma) yeniden çizilmez */ if (boy() && (kirli || nf || Math.abs(hiz) > 1e-4)) { cizK(); kirli = false; } if (devam === 'bekle' && !nf && Math.abs(hiz) <= 1e-4) { sonT = 0; clearTimeout(uyku); uyku = setTimeout(iste, 100); } /* duraklatılan sahnede döngü seyrekleşir */ else if (devam || Math.abs(hiz) > 1e-4) iste(); else { sonT = 0; if (nf) setTimeout(istek, 24); } }
 const iste = () => { if (!istendi && ren && !document.hidden) istendi = requestAnimationFrame(kare); };
 export function istek() { kirli = true; iste(); }
 document.addEventListener('visibilitychange', () => { sonT = 0; istek(); });
