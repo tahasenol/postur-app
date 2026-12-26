@@ -14,13 +14,18 @@ const ik = (p, q, l1, l2, yon) => {
 };
 const yon = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / R;
 // om: 0 sakrum üstü, 1-5 L5..L1, 6-17 T12..T1, 18-24 C7..C1
-export function coz(s) {
+export function coz(s, duvar) {
   let a = s.a, x = s.kx + Math.cos(a * R) * S1[0] + Math.sin(a * R) * S1[1], y = s.ky + Math.sin(a * R) * S1[0] - Math.cos(a * R) * S1[1]; const om = [[x, y, a]];
   const it = (n, uz, top) => { for (let i = 0; i < n; i++) { a += top / n / 2; x += Math.cos(a * R) * uz; y += Math.sin(a * R) * uz; a += top / n / 2; om.push([x, y, a]); } };
   it(5, ARA[0], s.L); it(12, ARA[1], -s.K); it(7, ARA[2], s.C);
   const v = (i, on, uz = 0) => { const [px, py, pa] = om[i], g = pa * R; return [px + Math.sin(g) * on + Math.cos(g) * uz, py - Math.cos(g) * on + Math.sin(g) * uz]; };
   const om0 = s.om || 0, omuz = v(OMZ[0], OMZ[1] + om0, OMZ[2] - Math.abs(om0) * .15), ba = om[24][2] + (s.h || 0), kalca = [s.kx, s.ky];
   const kol = [s.e1, s.e2].map(e => { const [d, b] = ik(omuz, e, UK, ON, -1), el = b[1] < 7 && omuz[1] > 25 ? 0 : yon(d, b); return [[...omuz], [...d], [...b], el]; });
+  // yana açık kollar (duvar meleği): u üst kolun yataydan yüksekliği, f ön kolun dikeyden dışa açısı; dirsek ve el sırtı duvara değer
+  let yan = null; if (s.kf) { yan = []; const D0 = duvar ?? -11, bir = v => { const n = Math.hypot(...v); return v.map(x => x / n); }, car = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    kol.forEach((k, i) => { const z = i ? 1 : -1, S = [omuz[0], omuz[1] + 1.5 * Math.sin(s.kf.u * R), z * 19], ac = (p, uz, xt, ca, sa) => { const dx = Math.max(-uz * .9, Math.min(uz * .9, xt - p[0])), r = Math.sqrt(uz * uz - dx * dx); return [p[0] + dx, p[1] + r * ca, p[2] + z * r * sa]; };
+      const E = ac(S, UK, D0 + s.kf.d, Math.sin(s.kf.u * R), Math.cos(s.kf.u * R)), W = ac(E, ON, D0 + s.kf.e, Math.cos(s.kf.f * R), Math.sin(s.kf.f * R)), u = bir(E.map((v, j) => v - S[j])), f = bir(W.map((v, j) => v - E[j])), n = bir(car(u, f)), T = z * (s.kf.t || 0) * R, fn = car(f, n), nb = n.map((v, j) => v * Math.cos(T) + fn[j] * Math.sin(T)); // T: el sırtını duvara çeviren ön kol dönmesi, bilekten dirseğe yayılır
+      k[0] = S; k[1] = E; k[2] = W; k[3] = 90; yan.push({ p: S, e: [u, n, car(n, u)] }, { p: E, e: [f, n, car(n, f)] }, { p: W, e: [f, nb, car(nb, f)], b: T }); }); }
   const bacak = [s.b1, s.b2].map(b => { const [d, k] = ik(kalca, b, UY, BA, 1); return [kalca, d, k, b[2]]; });
   const oy = s.oy || 0; if (oy) kol.forEach((k, i) => { for (const p of [k[0], k[1], k[2]]) p[1] += i ? -oy : oy; });
   // yana eğrilik: göğüste C, belde karşı kavis
@@ -29,7 +34,7 @@ export function coz(s) {
   const K = [0, 3, 6, 9, 12, 15, 19, 22].map(i => om[i]); K.push([om[24][0], om[24][1], ba]);
   for (const k of kol) K.push([...k[0], yon(k[0], k[1])], [...k[1], yon(k[1], k[2])], [...k[2], k[3]]);
   for (const b of bacak) K.push([...b[0], yon(b[0], b[1])], [...b[1], yon(b[1], b[2])], [...b[2], b[3]]);
-  const kz = oz[15]; const Z = [0, 3, 6, 9, 12, 15, 19, 22].map(i => oz[i]).concat(0, kz, kz, kz, kz, kz, kz, 0, 0, 0, 0, 0, 0); return { om, kol, bacak, K, oz, Z, bas: [om[24][0] + Math.cos(ba * R) * 7 + Math.sin(ba * R) * 3, om[24][1] + Math.sin(ba * R) * 7 - Math.cos(ba * R) * 3] };
+  const kz = oz[15]; const Z = [0, 3, 6, 9, 12, 15, 19, 22].map(i => oz[i]).concat(0, kz, kz, kz, kz, kz, kz, 0, 0, 0, 0, 0, 0); return { yan, om, kol, bacak, K, oz, Z, bas: [om[24][0] + Math.cos(ba * R) * 7 + Math.sin(ba * R) * 3, om[24][1] + Math.sin(ba * R) * 7 - Math.cos(ba * R) * 3] };
 }
 // Bağlama duruşu: gövde insan ağının kendi duruşu, kollar 45 derece önde, kalça ve diz hafif bükük; eklemler iki yöne de az döner
 const T = -66 * R, D = -96 * R, Y0 = { kx: -.8, ky: 94, a: 78.8, L: 20.4, K: 30, C: 15.9, h: 0, e1: [40, 100], e2: [40, 100] }, kn = [-.8 + Math.cos(T) * UY, 94 + Math.sin(T) * UY];
