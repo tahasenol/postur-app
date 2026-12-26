@@ -107,7 +107,7 @@ function sorular(c, tekrar, detay) {
   if (detay) return [...oz.filter(q => !KILIT.includes(q)), OTUR, GECMIS, ...(sag ? [SIL] : []), ...t, ...tani, DKS];
   if (tekrar) return [AGRI, ...t, ...(o.includes('bas') || o.includes('toraks') ? [FOTO] : [])];
   return [Q('boz', 'Hangilerinin sende olduğunu biliyorsun?', 'Birden fazla seçebilirsin. Program seçimine göre kurulur.', null, { tip: 'boz' }), ...oz.filter(q => KILIT.includes(q)), AGRI,
-    Q('bayrak', 'Şunlardan biri var mı?', 'Güvenlik kontrolü. Yeni gelişen bir durum varsa seç.', [['travma', 'Yakın zamanda travma'], ['gece', 'İstirahatte geçmeyen gece ağrısı'], ['noro', 'Kuvvet kaybı, uyuşma veya yürüme bozukluğu'], ['sfinkter', 'Sfinkter kusuru, ateş veya açıklanamayan kilo kaybı']], { cok: 2 }),
+    Q('bayrak', 'Şunlardan biri var mı?', 'Güvenlik kontrolü. Yeni gelişen bir durum varsa seç.', [['kauda', 'İdrarımı yapamıyorum, idrarımı ya da dışkımı tutamıyorum veya kasık ve makat çevrem uyuşuk'], ['noro', 'Kolumda ya da bacağımda güçsüzlük, uyuşma, yürüme bozukluğu'], ['travma', 'Yakın zamanda düşme, kaza ya da darbe'], ['gece', 'Dinlenince geçmeyen gece ağrısı'], ['sistem', 'Ateş ya da açıklanamayan kilo kaybı']], { cok: 2 }),
     Q('band', 'Direnç bandın var mı?', 'Ekipmansız da bir plan kurulur.', [[1, 'Var'], [0, 'Yok']]),
     Q('gunler', 'Hangi günler çalışacaksın?', 'Önerim 5 gün. Nöbetin ya da dersin olan günleri boş bırak, sonradan Ayarlar’dan değiştirirsin.', null, { tip: 'gunler' }),
     Q('bag', 'Seansı günün neresine bağlayalım?', 'Her gün aynı işin arkasından yapılan hareket daha kolay alışkanlığa dönüşür.', Object.entries(BAG).map(([k, b]) => [k, b[0]]))];
@@ -122,7 +122,8 @@ function puan(c, m) {
 }
 // --- yük: [güç seti, çalışma, dinlenme, ısınma, germe] saniye
 const SEVIYE = [[2, 30, 15, 30, 40], [2, 40, 15, 40, 60], [3, 35, 15, 40, 60], [3, 40, 20, 45, 60], [3, 45, 20, 45, 90], [4, 45, 20, 45, 90], [4, 50, 20, 50, 120]];
-const sure = s => { const [a, b, c, w, g] = SEVIYE[s]; return Math.round((2 * (w + 10) + 4 * a * (b + c) + 2 * (g + 10)) / 60); }, tavan = dk => { let i = 0; SEVIYE.forEach((_, k) => { if (sure(k) <= dk) i = k; }); return i; };
+// l: kişinin hareket listesi; verilmezse iki ısınma, dört güçlendirme, iki germe sayılır
+const sure = (s, l) => { const [a, b, c, w, g] = SEVIYE[s], n = t => l?.length ? l.filter(k => turu(k) === t).length : t === 'Güçlendirme' ? 4 : 2; return Math.round((n('Isınma') * (w + 10) + n('Güçlendirme') * a * (b + c) + n('Germe') * (g + 10)) / 60); }, tavan = dk => { let i = 0; SEVIYE.forEach((_, k) => { if (sure(k) <= dk) i = k; }); return i; };
 const TUR = { isin: 'Isınma', mob: 'Isınma', cek: 'Güçlendirme', sirt: 'Güçlendirme', govde: 'Güçlendirme', kalca: 'Güçlendirme', ger: 'Germe' }, turu = k => TUR[HAREKET[k].s];
 // kişiye uymayan hareketler: eksik gereç, kol kaldırınca ağrı, diz ağrısı, artmış bel çukuru
 function uymaz(c, s) { const y = new Set(); if (!c.band) ['kurek', 'yuz', 'mentese', 'hamgerme'].forEach(k => y.add(k)); if (c.kolust === 2) ['duvar', 'rulo'].forEach(k => y.add(k)); if (c.dizagri === 2) y.add('comel'); if (s.on > s.arka) y.add('sfenks'); return y; }
@@ -145,7 +146,7 @@ function yol(c, H) {
   const o = odaklar(c), ust = ['bas', 'toraks', 'omuz'].some(e => o.includes(e)), g = `haftada ${c.gun} gün`, l = [
     [2, 'Hareketler oturur', `İki hafta boyunca ${g} yaparsan hareketleri düşünmeden yapmaya, kambur durduğunu daha çabuk yakalamaya başlarsın.`],
     [4, 'Yük artar', `Dört hafta sürdürürsen ilk seansta zorlayan süre ısınma gibi gelir, programı bir kademe yükseltiriz.`, ust && 'ucs'],
-    ust ? [8, 'Ölçülebilir fark', `Sekiz hafta düzenli çalışanlarda kifoz ortalama 48 dereceden 36 dereceye indi. Onlar haftada 3 saat çalıştı, sen bu yolu daha kısa seanslarla yürüyorsun.`, 'seidi'] : [8, 'Kontrol gelişir', `Sekiz haftanın sonunda aynı testi tekrarlayıp başlangıcınla yan yana koyacağız. Kuvvet ve dayanıklılık farkı en çok burada görünür.`],
+    ust ? [8, 'Ölçülebilir fark', `Üst çapraz sendromlu 24 erkekle yapılan çalışmada sekiz haftada kifoz ortalama 48 dereceden 36 dereceye indi. Onlar haftada 3 saat çalıştı; senin seansların daha kısa, sonucun farklı olabilir.`, 'seidi'] : [8, 'Kontrol gelişir', `Sekiz haftanın sonunda aynı testi tekrarlayıp başlangıcınla yan yana koyacağız. Kuvvet ve dayanıklılık farkı en çok burada görünür.`],
     [10, 'Alışkanlığa dönüşür', ust ? `On haftaya vardığında seans artık günün parçası olur. Günde 12 dakika bant çalışanlarda boyun ve omuz ağrısı, çalışmayanlara göre 10 üzerinden 1,9 puan daha çok azaldı.` : `On haftaya vardığında seans artık günün parçası olur, karar vermeden başlarsın.`, ust ? 'bant' : 'aliskanlik'],
     [12, H === 12 ? 'Omurgan tamamlanır' : 'Son düzlük', o.includes('on') && !ust ? `On iki haftada kalça esnekliğin ve gövde kuvvetin yeni bir düzeye oturur. Bel açısında değişim kişiden kişiye fark eder.` : `On iki haftayı bitirirsen çalışmaların çoğundan uzun süre çalışmış olursun.`, 'kifoz']];
   if (H === 16) l.push([16, 'Omurgan tamamlanır', 'On altı haftada 24 omurun hepsi yerinde olur. Bulguların belirgin olduğu için sana dört hafta fazla koydum.', 'sheaf']); l.push([H + 4, 'Koruma dönemi', 'Bittikten sonra haftada 2 seans yeter. Sekiz haftadan sonra bir ay ara verenlerde kazanımların çoğu korunmuş.', 'seidi']); return l;

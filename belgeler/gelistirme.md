@@ -41,3 +41,7 @@ Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kayd
 `sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `telefon.js` içindeki `SUNUCU` değeriyle aynı olmalıdır. Sunucu yanıt verince Ayarlar'da "Bildirim gönder" kendiliğinden görünür.
 
 Sunucuda yalnızca telefonun bildirim adresi ve önümüzdeki iki haftanın hatırlatma saatleri durur. Duruş, ağrı, test ve seans kayıtları gönderilmez. Bildirim kapatılınca kayıt silinir.
+
+## Sınama
+
+`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş ve seans oranı, riskli belirti akışı, yazılamayan kayıt denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.

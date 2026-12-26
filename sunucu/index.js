@@ -5,7 +5,7 @@ import { anahtarUret, gonder } from './webpush.js';
 
 const KOKEN = ['https://tahasenol.github.io'], GEC = 15 * 6e4, UZUN = 60 * 864e5;
 const PUSH = /^https:\/\/([\w-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
-const METIN = { s: o => ({ b: 'Seans vakti', y: `${o.dk} dakika. Omurgan bir adım daha yerine otursun.`, e: 'seans' }), m: () => ({ b: 'Bir dakikalık mola', y: 'Ayağa kalk, mini molayı başlat.', e: 'mola' }) };
+const METIN = { s: o => ({ b: 'Seans vakti', y: `${o.dk} dakika. Omurga modelin bir adım daha tamamlansın.`, e: 'seans' }), m: () => ({ b: 'Bir dakikalık mola', y: 'Ayağa kalk, mini molayı başlat.', e: 'mola' }) };
 
 export class Abone extends DurableObject {
   async anahtar() { let a = await this.ctx.storage.get('vapid'); if (!a) { a = await anahtarUret(); await this.ctx.storage.put('vapid', a); } return a; }
