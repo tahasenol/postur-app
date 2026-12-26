@@ -4,9 +4,10 @@ export const kurulu = matchMedia('(display-mode: standalone)').matches || naviga
 export const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const SUNUCU = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://postur-hatirlatma.tahasenol1078.workers.dev';
 
-let istem = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); istem = e; });
-// Android'de tarayıcının kendi kurulum penceresi; yoksa false döner, adımlar yazıyla anlatılır
-export async function kurIste() { if (!istem) return false; const e = istem; istem = null; await e.prompt(); await e.userChoice; return true; }
+// Android'de tarayıcının kendi kurulum penceresi; yoksa adımlar resimle anlatılır (kurulum.js)
+let istem = null, haber = () => {}; export let kuruldu = false; export const kurHazir = () => !!istem, kurDinle = f => { haber = f; };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); istem = e; haber(); }); addEventListener('appinstalled', () => { istem = null; kuruldu = true; haber(); });
+export async function kurIste() { if (!istem) return; const e = istem; istem = null; e.prompt(); if ((await e.userChoice.catch(() => null))?.outcome === 'accepted') kuruldu = true; }
 
 // yeni sürüm inince uygun anda yenilenir: seans ya da soru sırasında sayfa asla kendiliğinden yenilenmez
 export let bekliyor = false;

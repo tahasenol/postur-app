@@ -4,7 +4,7 @@ Kişisel postür egzersizi. Bozukluğunu seçersin, iki dakikada sekiz hareketli
 
 ![Postür tanıtım görselleri](tanitim/hepsi.jpg)
 
-- Mağazasız kurulur: [siteyi](https://tahasenol.github.io/postur-app/) telefonda aç, paylaş ya da menü tuşundan "Ana Ekrana Ekle".
+- Mağazasız kurulur: [siteyi](https://tahasenol.github.io/postur-app/) telefonda aç, kurulum adımları resimlerle çıkar.
 - Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır ve geri yüklenir.
 - İlk açılıştan sonra internetsiz çalışır.
 - `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
@@ -17,7 +17,7 @@ Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
 
 Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-tur`, `dik-push`) ve takvim kimlikleri bilerek değişmedi, yoksa mevcut kayıtlar görünmez olurdu.
 
-`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `makale.js` makale listesi ve PubMed aramaları, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `tur.js` ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir), `cam.js` alt menü, `cek.js` aşağı çekme ve sol üstteki çekme ipi, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
+`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `makale.js` makale listesi ve PubMed aramaları, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `kurulum.js` telefona ve tarayıcıya göre resimli kurulum adımları, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `tur.js` ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir), `cam.js` alt menü, `cek.js` aşağı çekme ve sol üstteki çekme ipi, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
 
 Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
 
