@@ -1,42 +1,54 @@
 # Postür
 
-Kişisel postür egzersizi. Bozukluğunu seçersin, iki dakikada sekiz hareketlik tek bir program kurulur; ilk seanstan sonra cetvelsiz birkaç ev testiyle ince ayarlanır. Her seans üç boyutlu omurganın bir parçasını yerine oturtur.
+Kişiye özel postür egzersizi. Duruş bozukluğunu seçersin, iki dakikada sekiz hareketlik tek bir program kurulur; her seans üç boyutlu omurganın bir parçasını yerine oturtur. Ücretsiz, reklamsız, hesapsız.
 
-![Postür tanıtım görselleri](tanitim/hepsi.jpg)
+**[Uygulamayı aç](https://tahasenol.github.io/postur-app/)**
 
-- Mağazasız kurulur: [siteyi](https://tahasenol.github.io/postur-app/) telefonda aç, kurulum adımları resimlerle çıkar.
-- Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır ve geri yüklenir.
-- İlk açılıştan sonra internetsiz çalışır.
-- `main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
+<p align="center">
+  <img src="tanitim/1-postur.jpg" width="24%" alt="Saydam röntgen görünümlü beden">
+  <img src="tanitim/2-degerlendirme.jpg" width="24%" alt="Duruş bozukluğu seçimi">
+  <img src="tanitim/4-seans.jpg" width="24%" alt="Süreli seans: bantla yüze çekiş">
+  <img src="tanitim/5-program.jpg" width="24%" alt="Sekiz hareketlik program">
+</p>
+<p align="center">
+  <img src="tanitim/3-ilerleme.jpg" width="24%" alt="Omur omur ilerleme">
+  <img src="tanitim/6-gelisim.jpg" width="24%" alt="Başlangıç, bugün ve hedef kıyası">
+  <img src="tanitim/8-gorunum.jpg" width="24%" alt="Gündüz ve gece görünümü">
+  <img src="tanitim/9-makale.jpg" width="24%" alt="Duruş üzerine makale listesi">
+</p>
 
-Bir gün, seansın en az %60'ı yapılınca tamamlanmış sayılır; yarım seanslar aynı gün içinde toplanır. Beş dakikalık kısa seans yalnız seriyi korur.
+## Neler yapar
 
-Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
+- **Program:** 30 durumdan seçim, kısa sorular ve cetvelsiz ev testleriyle 12 ya da 16 haftalık tek program.
+- **Seans:** hareketi yapan figür, süre ve set sayacı, sesli yönlendirme. Bir gün, seansın en az %60'ı yapılınca tamamlanır; yarım seanslar aynı gün içinde toplanır. Beş dakikalık kısa seans yalnız seriyi korur.
+- **Mini mola:** uzun oturmalara karşı bir dakikalık hareket.
+- **Kaynaklar:** duruş üzerine hakemli makaleler; süre ve dozların dayandığı çalışmalar uygulamada DOI'leriyle listelenir.
+- **Hekim özeti:** durum, test ve egzersiz bilgisini tek sayfalık PDF olarak verir.
 
-## Dosyalar
+> [!IMPORTANT]
+> Bu uygulama muayenenin yerini tutmaz, tanı koymaz. Ev testleri klinik ölçüm değildir.
 
-Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-tur`, `dik-push`) ve takvim kimlikleri bilerek değişmedi, yoksa mevcut kayıtlar görünmez olurdu.
+## Gizlilik
 
-`app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `makale.js` makale listesi ve PubMed aramaları, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `kurulum.js` telefona ve tarayıcıya göre resimli kurulum adımları, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `tur.js` ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir), `cam.js` alt menü, `cek.js` aşağı çekme ve sol üstteki çekme ipi, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
+Kayıtlar yalnızca telefonda durur; Ayarlar'dan yedek alınır ve geri yüklenir. Bildirim açılırsa sunucuya yalnız bildirim adresi ve önümüzdeki iki haftanın hatırlatma saatleri gider; duruş, ağrı, test ve seans bilgisi gönderilmez.
 
-Yeni bir `.js` dosyası eklenince `sw.js` içindeki listeye de yazılır, yoksa çevrimdışı açılmaz.
+## Telefona kurma
 
-Model `node uret/yont.mjs`, `node uret/insan.mjs` ve son olarak `node uret/sadelestir.mjs <meshoptimizer yolu>` ile üretilir. Son adım kemikleri sadeleştirir, omuz ağırlığını ve yansıma haritasını (`uret/ortam.bin`, `uret/ortam.cjs` üretir) dosyaya koyar; telefon bunları hesaplamaz.
+Siteyi telefonda ilk açışında kurulum adımları resimlerle çıkar. Kısaca:
 
-Simge `NODE_PATH=$(npm root -g) node uret/simge.mjs` ile yeniden üretilir (Playwright gerekir). Aynı omur çizimi çekme ipinde de kullanılır.
+- **iPhone:** siteyi Safari'de aç, Paylaş → Ana Ekrana Ekle.
+- **Android:** siteyi Chrome'da aç, menü → Ana ekrana ekle.
 
-Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kaydından alınır, özet cümlesi makalenin özetindeki sayıları aşmaz.
+İlk açılıştan sonra internetsiz çalışır.
 
-## Tanıtım görselleri
+## Geliştirme
 
-`tanitim/` klasöründeki on görsel App Store ölçüsündedir (1320×2868), paylaşmak içindir ve siteye konmaz. Uygulamanın gerçek ekranlarından üretilir. Ekranlar değişince `node tanitim/gorsel.cjs` ile yenilenir (playwright ve pillow gerekir). Yalnız yazı ya da yerleşim değiştiyse `node tanitim/gorsel.cjs duzen` yeter. Aynı komut, bağlantı paylaşılınca görünen `simge/kapak.jpg` dosyasını da üretir.
+Dosyaların görevleri, tanıtım görselleri ve hatırlatma sunucusu [geliştirme notlarında](belgeler/gelistirme.md) anlatılır.
 
-## Hatırlatma sunucusu
+## Kaynaklar ve lisans
 
-`sunucu/` klasörü ücretsiz bir Cloudflare Worker'dır. Cloudflare panelinde Workers bölümünden bu depo bağlanır, kök klasör `sunucu` seçilir. Çıkan adres `telefon.js` içindeki `SUNUCU` değeriyle aynı olmalıdır. Sunucu yanıt verince Ayarlar'da "Bildirim gönder" kendiliğinden görünür.
+three.js (MIT), Inter Tight ve IBM Plex Mono (OFL). Beden modeli MakeHuman (CC0) üzerinden üretildi, ayrıntı `doku/KAYNAK.txt` içinde. Egzersiz süreleri ve dozlarının dayandığı çalışmalar uygulamada Program, Yol haritası, Kaynakları gör bölümündedir. Postür'ün kendisi açık kaynak değildir, tüm hakları saklıdır ([LICENSE](LICENSE)).
 
-Sunucuda yalnızca telefonun bildirim adresi ve önümüzdeki iki haftanın hatırlatma saatleri durur. Duruş, ağrı, test ve seans kayıtları gönderilmez. Bildirim kapatılınca kayıt silinir.
+---
 
-## Kaynaklar
-
-three.js (MIT), Inter Tight ve IBM Plex Mono (OFL). Beden modeli MakeHuman (CC0) üzerinden üretildi, ayrıntı `doku/KAYNAK.txt` içinde. Egzersiz süreleri ve dozlarının dayandığı çalışmalar uygulamada Program, Yol haritası, Kaynakları gör bölümündedir.
+**In English:** Postür is a free, installable posture exercise app in Turkish. Pick your posture problems, get a single eight-move plan, and follow timed sessions on a transparent 3D body. Works offline; records stay on the device. Not a medical device. Built with three.js and plain JavaScript.
