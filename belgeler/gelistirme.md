@@ -44,4 +44,4 @@ Sunucuda yalnızca telefonun bildirim adresi ve önümüzdeki iki haftanın hat�
 
 ## Sınama
 
-`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yedekten dönüş ve seans oranı, riskli belirti akışı, yazılamayan kayıt denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
+`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yarım seansı sürdürme ve seans oranı, riskli belirti akışı, yazılamayan kayıt denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
