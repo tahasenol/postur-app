@@ -2,7 +2,7 @@
 // Kullanım: playwright ve pillow kurulu bir yerde `node tanitim/gorsel.cjs` (yalnız düzen değiştiyse sonuna `duzen` eklenir)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), yol = require('path'), { execFileSync } = require('child_process');
 const KOK = yol.join(__dirname, '..'), EK = yol.join(__dirname, 'ekran'), TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
-const AD = ['', '1-dik', '2-degerlendirme', '3-ilerleme', '4-seans', '5-program', '6-gelisim', '7-mola', '8-gorunum', '9-makale', '10-kurulum'], bekle = ms => new Promise(r => setTimeout(r, ms));
+const AD = ['', '1-postur', '2-degerlendirme', '3-ilerleme', '4-seans', '5-program', '6-gelisim', '7-mola', '8-gorunum', '9-makale', '10-kurulum'], bekle = ms => new Promise(r => setTimeout(r, ms));
 // iPhone'da çentik ve alt çizginin payı; masaüstü tarayıcıda env() sıfır döndüğü için elle verilir
 const PAY = ':root{--navAlt:24px!important}main{padding-top:58px!important}#tam>div{padding-top:58px!important;padding-bottom:34px!important}';
 (async () => {

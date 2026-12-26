@@ -2,7 +2,7 @@
 export const yerel = !window.claude && 'serviceWorker' in navigator && isSecureContext;
 export const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 export const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-export const SUNUCU = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://dik-hatirlatma.tahasenol1078.workers.dev';
+export const SUNUCU = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://postur-hatirlatma.tahasenol1078.workers.dev';
 
 let istem = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); istem = e; });
 // Android'de tarayıcının kendi kurulum penceresi; yoksa false döner, adımlar yazıyla anlatılır

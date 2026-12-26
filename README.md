@@ -1,8 +1,8 @@
-# Dik
+# Postür
 
 Kişisel postür egzersizi. Bozukluğunu seçersin, cetvelsiz birkaç ev testi yaparsın, sekiz hareketlik tek bir program kurulur. Her seans üç boyutlu omurganın bir parçasını yerine oturtur.
 
-![Dik tanıtım görselleri](tanitim/hepsi.jpg)
+![Postür tanıtım görselleri](tanitim/hepsi.jpg)
 
 - Mağazasız kurulur: [siteyi](https://tahasenol.github.io/postur-app/) telefonda aç, paylaş ya da menü tuşundan "Ana Ekrana Ekle".
 - Kayıtlar yalnızca kullanan kişinin telefonunda durur. Ayarlar'dan yedek alınır ve geri yüklenir.
@@ -12,6 +12,8 @@ Kişisel postür egzersizi. Bozukluğunu seçersin, cetvelsiz birkaç ev testi y
 Bu uygulama muayenenin yerini tutmaz. Ev testleri klinik ölçüm değildir.
 
 ## Dosyalar
+
+Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-tur`, `dik-push`) ve takvim kimlikleri bilerek değişmedi, yoksa mevcut kayıtlar görünmez olurdu.
 
 `app.js` ekranlar ve kayıt, `program.js` hareketler, sorular ve program seçimi, `sahne.js` üç boyutlu çizim, `iskelet.js` duruş hesabı, `makale.js` makale listesi ve PubMed aramaları, `belge.js` takvim, yedek ve hekim özeti, `telefon.js` kurulum ve bildirim, `sw.js` çevrimdışı dosyalar, `ses.js` sesler (dosya kullanmaz, hesaplanır), `tur.js` ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir), `cam.js` alt menü, `cek.js` aşağı çekme ve sol üstteki çekme ipi, `sayfala.js` takvimi parmakla kaydırma, `uret/` beden modelini ve simgeyi üreten dosyalar (siteye konmaz).
 

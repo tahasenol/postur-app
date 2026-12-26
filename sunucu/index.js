@@ -1,4 +1,4 @@
-// Dik hatırlatma sunucusu. Her telefon için ayrı bir Abone nesnesi vardır; sıradaki hatırlatmaya kendi alarmını kurar.
+// Postür hatırlatma sunucusu. Her telefon için ayrı bir Abone nesnesi vardır; sıradaki hatırlatmaya kendi alarmını kurar.
 // Saklanan: bildirim adresi ve gelecek hatırlatma saatleri. Duruş bilgisi, ağrı, test ve seans kaydı buraya gelmez.
 import { DurableObject } from 'cloudflare:workers';
 import { anahtarUret, gonder } from './webpush.js';
@@ -15,7 +15,7 @@ export class Abone extends DurableObject {
   async alarm() {
     const d = await this.ctx.storage.get('d'); if (!d || !d.olay.length) return this.ctx.storage.deleteAll(); // iki ay hiç eşitlenmeyen kayıt silinir
     const t = Date.now(), gelen = d.olay.filter(o => o.t <= t); if (!gelen.length) return this.kur(d); d.olay = d.olay.filter(o => o.t > t);
-    const yeni = gelen.filter(o => t - o.t < GEC), o = yeni.find(x => x.v === 's') || yeni.at(-1); let m = o ? METIN[o.v](o) : null; if (!d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'İki haftadır açmadın. Yeni saatler için Dik’i bir kez aç.', e: 'seans' };
+    const yeni = gelen.filter(o => t - o.t < GEC), o = yeni.find(x => x.v === 's') || yeni.at(-1); let m = o ? METIN[o.v](o) : null; if (!d.olay.length) m = { b: 'Hatırlatmalar bitti', y: 'İki haftadır açmadın. Yeni saatler için Postür’ü bir kez aç.', e: 'seans' };
     if (m) { const r = await gonder(d.sub, m, await this.env.ABONE.get(this.env.ABONE.idFromName('vapid')).anahtar(), 1800); if (r.status === 404 || r.status === 410) return this.sil(); if (r.status >= 500 || r.status === 429) throw Error('push ' + r.status); if (!r.ok) console.log('push', r.status, (await r.text()).slice(0, 200)); }
     await this.ctx.storage.put('d', d); await this.kur(d);
   }
