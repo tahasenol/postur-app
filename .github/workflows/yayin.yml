@@ -1,13 +1,25 @@
-# main dalına her gönderimde siteyi yayımlar
+# Her gönderim sınanır. main dalındaki gönderim, sınamalar geçerse siteyi yayımlar
 name: Yayın
 on:
-  push: {branches: [main]}
+  push:
   workflow_dispatch:
-permissions: {contents: read, pages: write, id-token: write}
-concurrency: {group: sayfa, cancel-in-progress: false}
+permissions: {contents: read}
 jobs:
-  yayin:
+  sinama:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node test/sinama.mjs
+  yayin:
+    needs: sinama
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {contents: read, pages: write, id-token: write}
+    concurrency: {group: sayfa, cancel-in-progress: false}
     environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
     steps:
       - uses: actions/checkout@v4

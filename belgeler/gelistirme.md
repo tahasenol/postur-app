@@ -1,6 +1,6 @@
 # Postür: geliştirme notları
 
-`main` dalına gönderilen her değişiklik kendiliğinden yayımlanır.
+`main` dalına gönderilen her değişiklik, sınamalar geçerse kendiliğinden yayımlanır. Öteki dallara gönderimde yalnız sınamalar çalışır (`.github/workflows/yayin.yml`).
 
 Yayın sırasında `csp.mjs`, `index.html` içindeki güvenlik kuralına (CSP) satır içi betiklerin özetini yazar; sayfa yalnız kendi dosyalarını çalıştırır ve yalnız kuralda yazılı adreslere bağlanır. Uygulama yeni bir adrese bağlanacaksa kuraldaki `connect-src` listesine eklenir.
 
@@ -18,7 +18,7 @@ Uygulamanın eski adı Dik'ti. Tarayıcıdaki kayıt anahtarları (`dik1`, `dik-
 - `kurulum.js`: telefona ve tarayıcıya göre resimli kurulum adımları (telefonun tarayıcısından ilk gelen kişi turdan önce bunu görür)
 - `sw.js`: çevrimdışı dosyalar
 - `ses.js`: dokunma sesleri (dosya kullanmaz, hesaplanır) ve sesli yönlendirme
-- `soz/`: sesli yönlendirme kayıtları; `ad-` hareketin adı, `yer-` başlangıç duruşu
+- `soz/`: sesli yönlendirme kayıtları; `ad-` hareketin adı, `yer-` başlangıç duruşu, ötekiler (`basla`, `dinlen`, `siradaki`, `taraf`, `bitti`) ortak sözler
 - `tur.js`: ilk açılıştaki tanıtım turu (örnek kayıtlarla gezdirir, Ayarlar'dan yeniden izlenir)
 - `cam.js`: alt menü
 - `cek.js`: aşağı çekme ve sol üstteki çekme ipi
@@ -35,6 +35,16 @@ Simge `NODE_PATH=$(npm root -g) node uret/simge.mjs` ile yeniden üretilir (Play
 
 Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kaydından alınır, özet cümlesi makalenin özetindeki sayıları aşmaz.
 
+## Hareketler, dönemler ve öneriler
+
+Yeni harekete `program.js` içinde `HAREKET` ve `YER` yanında `NASIL` (üç adım ve sık hata) da yazılır. `bsz` bantsız, `omz` omuz ağrılı kişinin kademe yazısıdır; ekranlar kademeyi hep `kademe()` ile alır. Kişiye uymayan hareketler `uymaz()`, hekim onayı gerektiren durumlar `riskli()` içindedir.
+
+Kayıttaki `don` dönemleri tutar: `{ t, kip: 'prog' ya da 'kor', kat, p }`. Liste boşsa kişi ilk programındadır. Omur sayısı yalnız son program döneminin seanslarından hesaplanır, seri ve takvim hepsini görür. `ara` verilen araları, `oner` son yanıtlanan öneri kartlarının zamanını tutar.
+
+Bugün ekranında aynı anda tek öneri kartı çıkar, sırası `oneri()` içindeki sıradır.
+
+Okunamayan kayıt `dik1-bozuk` anahtarına kopyalanır. Kaydın sürüm numarası (`v`) uygulamanınkinden büyükse üzerine yazılmaz.
+
 ## Tanıtım görselleri
 
 `tanitim/` klasöründeki on görsel App Store ölçüsündedir (1320×2868), paylaşmak içindir ve siteye konmaz. Uygulamanın gerçek ekranlarından üretilir. Ekranlar değişince `node tanitim/gorsel.cjs` ile yenilenir (playwright ve pillow gerekir). Yalnız yazı ya da yerleşim değiştiyse `node tanitim/gorsel.cjs duzen` yeter. Aynı komut, bağlantı paylaşılınca görünen `simge/kapak.jpg` dosyasını da üretir.
@@ -47,4 +57,4 @@ Sunucuda yalnızca telefonun bildirim adresi ve önümüzdeki iki haftanın hat�
 
 ## Sınama
 
-`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yarım seansı sürdürme ve seans oranı, riskli belirti akışı, yazılamayan kayıt denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
+`node test/sinama.mjs` uygulamayı gerçek tarayıcıda uydurma kayıtlarla açar: sekme çakışması, yarım seansı sürdürme ve seans oranı, riskli belirti ve güvenlik sorusu, ağrı uyarısı, dönem geçişi, ara verme, yazılamayan ve bozuk kayıt, yedek süzgeci denetlenir. Kayıt biçimine ya da hesaba dokunan her değişiklikten sonra çalıştır.
