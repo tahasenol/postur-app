@@ -158,6 +158,17 @@ const riskli = c => !!c.risk && (c.risk.includes('ameliyat') || c.risk.includes(
 // hareketin o dönemdeki kademesi, kişinin gerecine ve omzuna göre
 const kademe = (k, i, c) => c.kolust === 2 && HAREKET[k].omz?.[i] || !c.band && HAREKET[k].bsz?.[i] || HAREKET[k].faz[i];
 // ağrıtan hareketin yerine aynı türden, plandakilerden ve daha önce ağrıtanlardan farklı en uygun hareket
+/* Bugünkü vakte göre seans. Yoğunluk kişinin kademesinde kalır: kısalırsa set ve germe azalır; uzarsa önce kişiye uygun yeni hareketler, sonra en çok bir set eklenir.
+   Sonuç: l hareketler, d süreler (SEVIYE satırı gibi), sn toplam saniye, ek eklenen hareketler */
+const isSn = (l, [a, b, , w, g]) => l.reduce((t, k) => t + ({ Isınma: w, Güçlendirme: a * b, Germe: gerS(k, g) })[turu(k)], 0);
+function vakit(c, m, plan, sev, dk) {
+  const [a, b, d, w, g] = SEVIYE[sev], top = (l, [a, b, c, w, g]) => l.reduce((t, k) => t + (turu(k) === 'Güçlendirme' ? a * (b + c) : turu(k) === 'Germe' ? gerS(k, g) + 10 : w + 10), 0), s = puan(c, m), yok = uymaz(c, s), deg = k => Object.entries(HAREKET[k].w).reduce((t, [e, v]) => t + v * s[e], 0), SR = ['Isınma', 'Güçlendirme', 'Germe'], uzun = dk * 60 > top(plan, SEVIYE[sev]);
+  const H = Object.fromEntries(SR.map(t => [t, Object.keys(HAREKET).filter(k => turu(k) === t && !plan.includes(k) && !yok.has(k) && !Object.hasOwn(c.degis || {}, k)).sort((x, y) => deg(y) - deg(x))])), ekler = []; if (uzun) for (const t of [1, 2, 1, 0, 1, 1]) if (H[SR[t]].length) ekler.push(H[SR[t]].shift());
+  let en = null; for (let e = 0; e <= ekler.length; e++) for (const st of uzun ? [a, Math.min(5, a + 1)] : [1, 2, 3, 4].filter(x => x <= a)) for (const gs of uzun ? [g, g + 15, g + 30] : [30, 45, 60, 75, 90, 100].filter(x => x <= g)) { const ek = ekler.slice(0, e), l = SR.flatMap(t => [...plan, ...ek].filter(k => turu(k) === t)), y = [st, b, d, uzun ? w : 30, gs], sn = top(l, y), f = Math.abs(sn - dk * 60) + Math.abs(st - a) * 15 + (uzun ? gs - g : g - gs) * .2; if (!en || f < en.f) en = { l, d: y, sn, ek, f }; }
+  return en;
+}
+// elle değiştirme: aynı türden, kişiye uyan en yakın üç hareket
+function esler(c, m, k, plan) { const s = puan(c, m), yok = uymaz(c, s), deg = k => Object.entries(HAREKET[k].w).reduce((a, [e, w]) => a + w * s[e], 0), n = x => (Object.hasOwn(c.degis || {}, x) ? 0 : 2) + (HAREKET[x].s === HAREKET[k].s); return Object.keys(HAREKET).filter(x => turu(x) === turu(k) && !plan.includes(x) && !yok.has(x)).sort((a, b) => n(b) - n(a) || deg(b) - deg(a)).slice(0, 3); }
 function yerine(c, m, k, plan) { const s = puan(c, m), yok = uymaz(c, s), deg = k => Object.entries(HAREKET[k].w).reduce((a, [e, w]) => a + w * s[e], 0), ad = Object.keys(HAREKET).filter(x => turu(x) === turu(k) && !plan.includes(x) && !yok.has(x) && !Object.hasOwn(c.degis || {}, x)); return ad.sort((a, b) => (HAREKET[b].s === HAREKET[k].s) - (HAREKET[a].s === HAREKET[k].s) || deg(b) - deg(a))[0]; }
 /* Sekiz hareket: iki ısınma, dört güçlendirme, iki germe. donem: kaçıncı dönem (0 ilk). Tek sayılı dönemlerde her sınıfın ikinci uygun hareketi gelir, birinciden çok geride kalmıyorsa */
 function planla(c, m, donem = 0) {

@@ -39,6 +39,10 @@ Yeni makale `makale.js` içindeki `MAKALE` listesine eklenir. Künye PubMed kayd
 
 Yeni harekete `program.js` içinde `HAREKET` ve `YER` yanında `NASIL` (üç adım ve sık hata) da yazılır. `bsz` bantsız, `omz` omuz ağrılı kişinin kademe yazısıdır; ekranlar kademeyi hep `kademe()` ile alır. Kişiye uymayan hareketler `uymaz()`, hekim onayı gerektiren durumlar `riskli()` içindedir.
 
+Bugünkü vakte göre seansı `vakit()` kurar: set başına süre kişinin kademesinde kalır, kısaltılan seans günün payı oranında sayılır (`az: 1`). `esler()` elle değiştirme seçeneklerini verir; seçim `cevap.degis` içinde durur ve yeni dönemde de geçerlidir.
+
+`stil.css` içindeki yazı boyları `var(--y)` ile çarpılır, Büyük yazı ayarı bu değeri 1,2 yapar. Yeni yazı boyu da böyle yazılır.
+
 Kayıttaki `don` dönemleri tutar: `{ t, kip: 'prog' ya da 'kor', kat, p }`. Liste boşsa kişi ilk programındadır. Omur sayısı yalnız son program döneminin seanslarından hesaplanır, seri ve takvim hepsini görür. `ara` verilen araları, `oner` son yanıtlanan öneri kartlarının zamanını tutar.
 
 Bugün ekranında aynı anda tek öneri kartı çıkar, sırası `oneri()` içindeki sıradır.

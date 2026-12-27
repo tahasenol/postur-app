@@ -20,7 +20,7 @@ Kişiye özel postür egzersizi. Duruş bozukluğunu seçersin, iki dakikada sek
 ## Neler yapar
 
 - **Program:** 30 durumdan seçim, kısa sorular ve cetvelsiz ev testleriyle 12 ya da 16 haftalık tek program. Bitince birkaç hareketi yenilenen yeni bir dönem ya da haftada iki seanslık koruma seçilir; kayıtlar silinmez.
-- **Seans:** hareketi yapan figür, süre ve set sayacı, sesli yönlendirme. Bir gün, seansın en az %60'ı yapılınca tamamlanır; yarım seanslar aynı gün içinde toplanır. Beş dakikalık kısa seans yalnız seriyi korur.
+- **Seans:** hareketi yapan figür, süre ve set sayacı, sesli yönlendirme. Bir gün, seansın en az %60'ı yapılınca tamamlanır; yarım seanslar aynı gün içinde toplanır. Beş dakikalık kısa seans yalnız seriyi korur; o günkü vaktine göre daha kısa ya da uzun seans da seçilir. Beğenmediğin hareketi değiştirebilirsin.
 - **Güvenlik:** riskli belirtide durdurur; kemik erimesi, ameliyat, gebelik ve kanser öyküsünü sorar, uymayan hareketi çıkarır, gerekince hekim onayı ister. Süre artışı kişinin onayıyla olur, uzun aradan sonra seanslar hafifler.
 - **Mini mola:** uzun oturmalara karşı bir dakikalık hareket.
 - **Kaynaklar:** duruş üzerine hakemli makaleler; süre ve dozların dayandığı çalışmalar uygulamada DOI'leriyle listelenir.
